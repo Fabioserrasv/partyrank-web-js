@@ -1,5 +1,5 @@
 import { FormLogin } from './form';
-import { redirect, RedirectType } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import { getServerSession } from "next-auth/next"
 import Link from 'next/link';
 import { Card } from '@/components/card';
@@ -8,7 +8,7 @@ export default async function Login() {
   const session = await getServerSession();
 
   if (session?.user) {
-    redirect('/songsets', "push" as RedirectType)
+    redirect('/songsets', "push")
   }
 
   return (

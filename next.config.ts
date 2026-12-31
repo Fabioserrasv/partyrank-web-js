@@ -8,7 +8,14 @@ const nextConfig: NextConfig = {
     deviceSizes: [320, 420, 768, 1024, 1200],
     imageSizes: [320, 420, 768, 1024, 1200],
   },
+  // agentRules e agentUpgrade: impedem o next dev de recriar um AGENTS.md na raiz do projeto
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   output: 'standalone',
+  // Pastas do Windows montadas no container não emitem eventos de arquivo; o hot reload precisa de polling
+  ...(process.env.WATCH_POLL_INTERVAL_MS && {
+    watchOptions: { pollIntervalMs: Number(process.env.WATCH_POLL_INTERVAL_MS) },
+  }),
   sassOptions: {
     includePaths: [path.join(__dirname, 'src')],
     additionalData: `@use "${path.join(__dirname, 'src/app/variables')}" as *; @use "${path.join(__dirname, 'src/styles/mixins')}" as *;`,

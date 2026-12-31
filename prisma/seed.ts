@@ -1,6 +1,5 @@
-import { PrismaClient } from "@prisma/client"
+import { prisma } from "../src/lib/prisma.ts"
 
-const prisma = new PrismaClient()
 async function main() {
   const admin = await prisma.user.upsert({
     where: { username: 'admin' },

@@ -28,6 +28,10 @@ RUN npx prisma generate
 # Build da aplicação Next.js
 RUN npm run build
 
+# Aplica as migrations: docker compose run --rm migrate
+FROM builder AS migrator
+CMD ["npx", "prisma", "migrate", "deploy"]
+
 # Imagem de produção
 FROM base AS runner
 WORKDIR /app

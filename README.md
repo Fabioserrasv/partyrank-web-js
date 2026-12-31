@@ -61,15 +61,36 @@ Crie seu arquivo .env e siga a estrutura
 
 ```bash
 #./.env
-DATABASE_URL="mysql://user:password@localhost:3306/MY_DATABASE" #Database URL connection
+DATABASE_HOST="localhost"
+DATABASE_PORT="3306"
+DATABASE_USER="user"
+DATABASE_PASSWORD="password"
+DATABASE_NAME="MY_DATABASE"
 NEXTAUTH_URL="http://localhost:3000/api/auth" #https://next-auth.js.org/configuration/options
 NEXTAUTH_SECRET="" #https://next-auth.js.org/configuration/options
 
 # SONGFINDER API URLS
 ANIMETHEMES_API_URL="https://beta.animethemes.moe/api/animetheme"
+ANISONGDB_API_URL="https://anisongdb.com/api"
+AMQ_FILE_URL="https://naedist.animemusicquiz.com"
 ```
 
 
+
+### Run everything with Docker
+<small>_PT-BR: Executando tudo com Docker_</small>
+
+Starts MariaDB, applies the migrations, creates the default user and runs Next.js with hot reload. No `.env` or local Node.js needed.
+
+<small>PT-BR:</small>
+
+Inicia o MariaDB, aplica as migrations, cria o usuário padrão e executa o Next.js com hot reload. Não precisa de `.env` nem de Node.js instalado.
+
+```bash
+docker compose -f docker-compose.dev.yml up
+# Windows (also works with Docker installed only inside WSL)
+.\scripts\dev.ps1
+```
 
 ### Run the development server
 <small>_PT-BR: Iniciando o servidor de desenvolvimento_</small>
@@ -84,11 +105,11 @@ Execute seu server mysql ou inicie o docker compose para inicializar o projeto.
 #Initialize and create database
 npx prisma migrate dev
 
-#Create default user admin
-npx prisma db seed # username: admin | password: admin
-
 #Create prisma client
 npx prisma generate
+
+#Create default user admin
+npx prisma db seed # username: admin | password: admin
 
 npm run dev
 # or

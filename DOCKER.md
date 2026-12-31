@@ -50,7 +50,10 @@ nano .env
 
 Configure as seguintes variáveis no `.env`:
 ```env
-DATABASE_URL=mysql://partyrank_user:partyrank_password@mariadb:3306/partyrank
+DATABASE_HOST=mariadb
+DATABASE_USER=partyrank_user
+DATABASE_PASSWORD=your_strong_password_here
+DATABASE_NAME=partyrank
 MYSQL_ROOT_PASSWORD=your_strong_root_password_here
 MYSQL_PASSWORD=your_strong_password_here
 NEXTAUTH_URL=https://new.party-rank.win
@@ -83,7 +86,8 @@ docker-compose build
 docker-compose up -d
 
 # Executar migrações
-docker-compose exec app npx prisma migrate deploy
+docker-compose build migrate
+docker-compose run --rm migrate
 ```
 
 ### 4. Configurar SSL com Let's Encrypt (Recomendado)
@@ -144,10 +148,11 @@ ports:
   - "3307:3306"  # Use porta 3307 no host
 ```
 
-E atualize a `DATABASE_URL` no `.env`:
+E atualize o host e a porta no `.env`:
 
 ```env
-DATABASE_URL=mysql://partyrank_user:partyrank_password@localhost:3307/partyrank
+DATABASE_HOST=localhost
+DATABASE_PORT=3307
 ```
 
 ### Problemas de Permissão

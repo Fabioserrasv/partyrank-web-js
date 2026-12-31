@@ -90,6 +90,32 @@ export function TablePaginatedList({ itemsPerPage, pageType, sets, user, initial
     setSongSets(newSongSets);
   }
 
+  async function getCoverImageFromAnilist(link: string): Promise<string> {
+    return handleGetImageAnime(link).then((res) => {
+      if (res != null) {
+        return res.link;
+      } else {
+        return handleGetCoverImageFromAnilistUrl(link)
+          .then(async (coverImageUrl) => {
+            if (coverImageUrl != '') {
+              await handleAddImageAnimeFormSubmit({
+                anilistLink: link,
+                link: coverImageUrl
+              });
+            }
+            return coverImageUrl || '-';
+          })
+          .catch(error => {
+            console.log(error);
+            return '';
+          });
+      }
+    }).catch(error => {
+      console.log(error);
+      return '';
+    });
+  }
+
   useEffect(() => {
     const endOffset = itemOffset + itemsPerPage;
 
@@ -116,32 +142,6 @@ export function TablePaginatedList({ itemsPerPage, pageType, sets, user, initial
   // useEffect(() => {
   //   generatePlaceholderSets(sets)
   // }, [sets])
-
-  async function getCoverImageFromAnilist(link: string): Promise<string> {
-    return handleGetImageAnime(link).then((res) => {
-      if (res != null) {
-        return res.link;
-      } else {
-        return handleGetCoverImageFromAnilistUrl(link)
-          .then(async (coverImageUrl) => {
-            if (coverImageUrl != '') {
-              await handleAddImageAnimeFormSubmit({
-                anilistLink: link,
-                link: coverImageUrl
-              });
-            }
-            return coverImageUrl || '-';
-          })
-          .catch(error => {
-            console.log(error);
-            return '';
-          });
-      }
-    }).catch(error => {
-      console.log(error);
-      return '';
-    });
-  }
 
   function onCLickTr(songSet: SongSet) {
     if (pageType == 'private') {

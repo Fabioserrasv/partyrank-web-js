@@ -29,6 +29,23 @@ services:
       retries: 3
       start_period: 40s
 
+  # Executado sob demanda no deploy: docker compose run --rm migrate
+  migrate:
+    build:
+      context: .
+      target: migrator
+    profiles: ["tools"]
+    environment:
+      - DATABASE_HOST=mariadb
+      - DATABASE_USER=partyrank_user
+      - DATABASE_PASSWORD=${MYSQL_PASSWORD}
+      - DATABASE_NAME=partyrank
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    networks:
+      - partyrank-network
+
   mariadb:
     image: mariadb:10.11
     container_name: partyrank-mariadb

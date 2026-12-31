@@ -12,7 +12,7 @@ O usuário `partyrank_user` não estava sendo criado corretamente durante a inic
 - Garante que o usuário `partyrank_user` seja criado com as permissões corretas
 
 ### 2. Configurações Atualizadas
-- `docker-compose.yaml`: DATABASE_URL agora usa `${MYSQL_PASSWORD}` em vez de senha hardcoded
+- `docker-compose.yaml`: a senha do banco agora usa `${MYSQL_PASSWORD}` em vez de senha hardcoded
 - `env.example`: Atualizado com as senhas corretas
 
 ### 3. Como Usar
