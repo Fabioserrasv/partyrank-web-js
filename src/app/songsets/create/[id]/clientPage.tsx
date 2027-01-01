@@ -124,18 +124,18 @@ export function ClientCreateSongPage({ dbSet, user, services }: ClientCreateSong
 
     if (result) {
       deleteSongToSongSetState(id)
+      // A música excluída não pode continuar aberta no formulário
+      if (song.id === id) setSong(initialSongValue)
       toast.success(t("toast.songDeleted"))
     }
   }
 
-  function onSongClick(song: Song) {
-    if (!canAddSongs) return;
+  // O participante só edita as músicas que ele mesmo indicou
+  function canEditSong(song: Song) {
+    return canAddSongs && (isSetCreator || song.pickedBy?.id == user.id);
+  }
 
-    if (!isSetCreator && song.pickedBy?.id != user.id) {
-      toast.error(t("toast.onlyEditPicked"));
-      return;
-    }
-
+  function onEditSong(song: Song) {
     setSong({
       id: song.id,
       name: song.name,
@@ -147,6 +147,9 @@ export function ClientCreateSongPage({ dbSet, user, services }: ClientCreateSong
       copyright: song.copyright,
       pickedById: song.pickedBy?.id
     })
+
+    // Em telas menores o formulário fica acima da lista
+    document.querySelector(".songFormSection")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
   function openLeaveModal() {
@@ -305,8 +308,10 @@ export function ClientCreateSongPage({ dbSet, user, services }: ClientCreateSong
             return <SongsTab
               songs={songSet.songs}
               isSetCreator={isSetCreator}
+              editingSongId={song.id}
+              canEditSong={canEditSong}
+              onEditSong={onEditSong}
               onDeleteSong={onDeleteSong}
-              onSongClick={onSongClick}
             />
           case 'users':
             return <UsersTab

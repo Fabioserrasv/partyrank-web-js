@@ -139,6 +139,10 @@
     "sortBy": "Ordenar por",
     "copyright": "Copyright",
     "deleteTitle": "Excluir música",
+    "deleteOf": "Excluir {name}",
+    "edit": "Editar música",
+    "editOf": "Editar {name}",
+    "empty": "Este conjunto ainda não tem músicas",
     "deleteConfirm": "Tem certeza de que quer excluir a música {artist} - {name}?"
   },
   "usersTab": {
@@ -273,7 +277,6 @@
     "songsAdded": "Músicas adicionadas!",
     "songDeleted": "Música excluída",
     "songRemoved": "Música removida",
-    "onlyEditPicked": "Você só pode editar as músicas que escolheu",
     "pickerNotFound": "O usuário que escolheu a música não foi encontrado",
     "userAlreadyInSet": "Este usuário já está no conjunto",
     "userInvited": "Usuário convidado!",

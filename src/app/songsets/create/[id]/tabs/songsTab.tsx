@@ -1,150 +1,136 @@
 'use client'
 import { useTranslations } from "next-intl";
 import { Select } from "@/components/select";
-import { Table, TableRow } from "@/components/table";
-import { reverseArray } from "@/lib/utils";
-import { Copyright, Globe, Image, Mic2, Monitor, User, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Copyright, Globe, Image, Mic2, Monitor, Pencil, Trash2, User } from "lucide-react";
+import { useMemo, useState } from "react";
 import ConfirmDeleteModal from '@/components/confirm-delete-modal';
 
 type SongsTabProps = {
   isSetCreator: boolean;
   songs: Song[];
-  onSongClick: (song: Song) => void
-  onDeleteSong: (id: number) => Promise<void>
+  // Música aberta no formulário, para destacar a linha dela
+  editingSongId: number;
+  canEditSong: (song: Song) => boolean;
+  onEditSong: (song: Song) => void;
+  onDeleteSong: (id: number) => Promise<void>;
 }
 
 const sortOptions = ["inserted_desc", "inserted_asc", "ranking"] as const;
 
-export function SongsTab({ onDeleteSong, onSongClick, songs, isSetCreator }: SongsTabProps) {
+type SortOption = typeof sortOptions[number];
+
+function getTotalScore(song: Song) {
+  return song.scores.reduce((total, score) => total + score.value, 0);
+}
+
+function sortSongs(songs: Song[], sort: SortOption) {
+  const sorted = [...songs];
+
+  if (sort === "inserted_desc") return sorted.reverse();
+  if (sort === "ranking") return sorted.sort((a, b) => getTotalScore(b) - getTotalScore(a));
+  return sorted;
+}
+
+export function SongsTab({ songs, isSetCreator, editingSongId, canEditSong, onEditSong, onDeleteSong }: SongsTabProps) {
   const t = useTranslations();
-  const [songsTab, setSongsTab] = useState<Song[]>(songs);
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
-  const [songIdToRemove, setSongIdToRemove] = useState<number | null>(null);
+  const [sort, setSort] = useState<SortOption>("inserted_desc");
+  const [songToRemove, setSongToRemove] = useState<Song | null>(null);
+  const sortedSongs = useMemo(() => sortSongs(songs, sort), [songs, sort]);
 
-  function onChangeSort(e: React.ChangeEvent<HTMLSelectElement>) {
-    let cloneSongs = [...songs]
-    let songsSorted: Song[] = cloneSongs
-    
-    if (e.target.value == "inserted_asc") {
-      songsSorted = cloneSongs
-    } else if (e.target.value == "inserted_desc") {
-      songsSorted = reverseArray(cloneSongs)
-    } else if (e.target.value == "ranking") {
-      songsSorted = cloneSongs.sort((songA, songB) => {
-        let sumA = 0
-        let sumB = 0
-        songA.scores.map((sc) => {
-          sumA += sc.value
-        })
-        songB.scores.map((sc) => {
-          sumB += sc.value
-        })
-        if (sumA > sumB) return -1
-        if (sumA < sumB) return 1
-        return 0
-      })
-    }
-    setSongsTab(songsSorted)
+  async function onConfirmDelete() {
+    if (songToRemove) await onDeleteSong(songToRemove.id);
   }
-
-  useEffect(() => {
-    const s = [...songs]
-    setSongsTab(reverseArray(s))
-  }, [songs])
-
-  function openDeleteModal(songId: number) {
-    setSongIdToRemove(songId);
-    setIsDeleteModalOpen(true);
-  }
-
-  function closeDeleteModal() {
-    setIsDeleteModalOpen(false);
-    setSongIdToRemove(null);
-  }
-
-  async function handleConfirmDelete() {
-    if (songIdToRemove !== null) {
-      await onDeleteSong(songIdToRemove);
-      closeDeleteModal();
-    }
-  }
-
-  const songToRemove = songsTab.find(song => song.id === songIdToRemove);
 
   return (
     <div className="songsDiv">
-      <Select
-        displayName={t("songsTab.sortBy")}
-        name="sort"
-        options={sortOptions.map(value => ({ value, display: t(`options.sort.${value}`) }))}
-        onChange={onChangeSort}
-      />
-      <Table>
-        {
-          songsTab.map(song => {
-            return (
-              <TableRow key={song.id}>
-                <div className='info edit' onClick={() => { onSongClick(song) }}>
-                  <span className="song-title">{`${song.artist} - ${song.name}`}</span>
-                  <small className="song-anime-mobile">{song.anime}</small>
-                  <div className="extraInfo">
-                    <span>
-                      <Monitor />
-                      {song.anime}
-                    </span>
-                    <span>
-                      <Mic2 />
-                      {t(`options.songType.${song.type}`)}
-                    </span>
-                    {
-                      song.copyright && (
-                        <span>
-                          <Copyright />
-                          {t("songsTab.copyright")}
-                        </span>
-                      )
-                    }
-                    {
-                      song.pickedBy && (
-                        <span key={song.pickedBy.id}  >
-                          <User />
-                          {song.pickedBy?.username}
-                        </span>
-                      )
-                    }
-                    <span>
-                      <Globe />
-                      {song.link}
-                    </span>
-                    {
-                      song.imageUrl && (
-                        <span>
-                          <Image />
-                          {song.imageUrl}
-                        </span>
-                      )
-                    }            
-                  </div>
-                </div>
-                {
-                  isSetCreator &&
-                  <div className='actions'>
-                    <X className="icon" onClick={() => { openDeleteModal(song.id) }} />
-                  </div>
-                }
-              </TableRow>
-            )
-          })
-        }
-      </Table>
+      <div className="songs-header">
+        <Select
+          id="sort"
+          displayName={t("songsTab.sortBy")}
+          name="sort"
+          options={sortOptions.map(value => ({ value, display: t(`options.sort.${value}`) }))}
+          value={sort}
+          onChange={(e) => setSort(e.target.value as SortOption)}
+        />
+        <span>{t("songSets.songCount", { count: songs.length })}</span>
+      </div>
 
-      {isDeleteModalOpen && songToRemove && (
+      {sortedSongs.length === 0 ? (
+        <p className="songs-empty">{t("songsTab.empty")}</p>
+      ) : (
+        <ul className="songs-list">
+          {sortedSongs.map(song => (
+            <li className={`song-row ${song.id === editingSongId ? 'editing' : ''}`} key={song.id}>
+              <div className="song-info">
+                <span className="song-title">{`${song.artist} - ${song.name}`}</span>
+                <div className="song-details">
+                  <span className="song-detail">
+                    <Monitor size={16} aria-hidden />
+                    <span>{song.anime}</span>
+                  </span>
+                  <span className="song-detail">
+                    <Mic2 size={16} aria-hidden />
+                    <span>{t(`options.songType.${song.type}`)}</span>
+                  </span>
+                  {song.copyright && (
+                    <span className="song-detail">
+                      <Copyright size={16} aria-hidden />
+                      <span>{t("songsTab.copyright")}</span>
+                    </span>
+                  )}
+                  {song.pickedBy && (
+                    <span className="song-detail">
+                      <User size={16} aria-hidden />
+                      <span>{song.pickedBy.username}</span>
+                    </span>
+                  )}
+                  <span className="song-detail link">
+                    <Globe size={16} aria-hidden />
+                    <span title={song.link}>{song.link}</span>
+                  </span>
+                  {song.imageUrl && (
+                    <span className="song-detail link">
+                      <Image size={16} aria-hidden />
+                      <span title={song.imageUrl}>{song.imageUrl}</span>
+                    </span>
+                  )}
+                </div>
+              </div>
+              <div className="song-actions">
+                {canEditSong(song) && (
+                  <button
+                    type="button"
+                    className="song-action"
+                    title={t("songsTab.edit")}
+                    aria-label={t("songsTab.editOf", { name: song.name })}
+                    onClick={() => onEditSong(song)}
+                  >
+                    <Pencil size={20} aria-hidden />
+                  </button>
+                )}
+                {isSetCreator && (
+                  <button
+                    type="button"
+                    className="song-action remove"
+                    title={t("songsTab.deleteTitle")}
+                    aria-label={t("songsTab.deleteOf", { name: song.name })}
+                    onClick={() => setSongToRemove(song)}
+                  >
+                    <Trash2 size={20} aria-hidden />
+                  </button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {songToRemove && (
         <ConfirmDeleteModal
           title={t("songsTab.deleteTitle")}
           message={t("songsTab.deleteConfirm", { artist: songToRemove.artist, name: songToRemove.name })}
-          onConfirm={handleConfirmDelete}
-          onCancel={closeDeleteModal}
+          onConfirm={onConfirmDelete}
+          onCancel={() => setSongToRemove(null)}
         />
       )}
     </div>

@@ -139,6 +139,10 @@
     "sortBy": "Sort By",
     "copyright": "Copyright",
     "deleteTitle": "Delete song",
+    "deleteOf": "Delete {name}",
+    "edit": "Edit song",
+    "editOf": "Edit {name}",
+    "empty": "No songs in this set yet",
     "deleteConfirm": "Are you sure you want to delete the song {artist} - {name}?"
   },
   "usersTab": {
@@ -273,7 +277,6 @@
     "songsAdded": "Songs added successfully",
     "songDeleted": "Song deleted successfully",
     "songRemoved": "Song removed successfully",
-    "onlyEditPicked": "You can only edit the songs you picked",
     "pickerNotFound": "User not found to pick the song",
     "userAlreadyInSet": "This user is already in the song set",
     "userInvited": "User invited successfully!",
