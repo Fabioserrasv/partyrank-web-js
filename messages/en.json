@@ -30,6 +30,13 @@
   "site": {
     "description": "A platform for rating anime songs with your friends and, in the end, generating a ranking!"
   },
+  "footer": {
+    "madeBy": "Made by <author></author>",
+    "repository": "Source code on GitHub",
+    "license": "MIT License",
+    "copyright": "© 2023 Serra",
+    "disclaimer": "Songs, anime, images and videos belong to their respective owners."
+  },
   "auth": {
     "signIn": "Sign in",
     "signUp": "Sign up",

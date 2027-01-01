@@ -2,6 +2,7 @@ import { ReactNode, Suspense } from "react";
 import './page.scss';
 import { getServerSession } from "next-auth";
 import { Nav } from "../nav";
+import { Footer } from "../footer";
 import { options } from "@/app/api/auth/[...nextauth]/options";
 import { Toaster } from 'react-hot-toast';
 type PageProps = {
@@ -40,8 +41,11 @@ export async function Page({ children }: PageProps) {
         }
       </header>
       <div className="main">
-        {children}
+        <div className="main-content">
+          {children}
+        </div>
       </div>
+      <Footer />
     </div>
   )
 }

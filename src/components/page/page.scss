@@ -29,7 +29,12 @@
     grid-area: center;
     align-self: center;
     justify-self: center;
-    height: 93vh;
     width: 100%;
+
+    // Ocupa a tela e cresce com o conteúdo, para o rodapé ficar sempre depois dele.
+    // Com o grid, o height: 100% das páginas continua valendo
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(93vh, auto);
   }
 }

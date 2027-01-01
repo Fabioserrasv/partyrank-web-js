@@ -30,6 +30,13 @@
   "site": {
     "description": "Uma plataforma para dar notas a músicas de anime com os amigos e, no final, gerar um ranking!"
   },
+  "footer": {
+    "madeBy": "Feito por <author></author>",
+    "repository": "Código no GitHub",
+    "license": "Licença MIT",
+    "copyright": "© 2023 Serra",
+    "disclaimer": "Músicas, animes, imagens e vídeos pertencem aos seus respectivos donos."
+  },
   "auth": {
     "signIn": "Entrar",
     "signUp": "Criar conta",
