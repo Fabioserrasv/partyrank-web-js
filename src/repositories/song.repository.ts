@@ -26,6 +26,7 @@ export function convertDbSongToModel(data: any): Song {
 */
 export function convertType(type: string): SongType {
   enum SongType {
+    SONG = "SONG",
     OPENING = "OPENING",
     ENDING = "ENDING",
     INSERT_SONG = "INSERT_SONG"

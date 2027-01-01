@@ -99,6 +99,7 @@ enum SongType {
   OPENING
   ENDING
   INSERT_SONG
+  SONG
 }
 
 model Song {
@@ -110,7 +111,7 @@ model Song {
   name String
   link String
   imageUrl String?
-  type SongType @default(OPENING)
+  type SongType @default(SONG)
   copyright Boolean @default(false)
   scores Score[]
   pickedBy User? @relation(fields: [pickedById], references: [id])

@@ -214,6 +214,7 @@
   },
   "options": {
     "songType": {
+      "SONG": "Música",
       "OPENING": "Abertura",
       "ENDING": "Encerramento",
       "INSERT_SONG": "Insert song"

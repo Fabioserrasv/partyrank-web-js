@@ -57,7 +57,7 @@ export const initialSongValue: AddSongFormSchema = {
   name: '',
   link: '',
   imageUrl: '',
-  type: 'OPENING' as SongType,
+  type: 'SONG',
   copyright: false,
   pickedById: undefined,
   pickedBy: undefined

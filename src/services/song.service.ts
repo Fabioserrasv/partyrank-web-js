@@ -41,7 +41,7 @@ export class SongService {
           name: d.name,
           link: d.link,
           imageUrl: d.imageUrl,
-          type: convertType(d.type),
+          type: convertType(d.type || "SONG"),
           copyright: d.copyright,
           pickedById: d.pickedById ? Number(d.pickedById) : undefined,
           createdAt: new Date()
@@ -65,7 +65,7 @@ export class SongService {
           artist: {in: data.map(d => d.artist)},
           name: {in: data.map(d => d.name)},
           link: {in: data.map(d => d.link)},
-          type: {in: data.map(d => convertType(d.type))}
+          type: {in: data.map(d => convertType(d.type || "SONG"))}
         },
         orderBy: {
           id: 'desc'

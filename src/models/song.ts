@@ -1,4 +1,6 @@
+// SONG é o tipo padrão
 type SongType =
+  | 'SONG'
   | 'OPENING'
   | 'ENDING'
   | 'INSERT_SONG';

@@ -179,6 +179,7 @@ export function AddSongForm({ updateSongState, song, addSongToSongSetState, song
         value={song.type}
         onChange={e => updateSongState({ ...song, type: e.target.value as SongType })}
       >
+        <option value="SONG">{t("options.songType.SONG")}</option>
         <option value="OPENING">{t("options.songType.OPENING")}</option>
         <option value="ENDING">{t("options.songType.ENDING")}</option>
         <option value="INSERT_SONG">{t("options.songType.INSERT_SONG")}</option>

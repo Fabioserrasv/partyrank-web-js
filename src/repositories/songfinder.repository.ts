@@ -7,6 +7,8 @@ export { convertType } from "./songfinder.utils";
   Check if API responses types of songs are supported
 */
 function checkTypeEqual(a: string, b: string) {
+  // O tipo padrão não diz se é abertura ou encerramento, então vale qualquer um
+  if (a === "SONG") return true;
   if (a === "OPENING" && (b === "OP" || b.includes("Opening"))) return true;
   if (a === "ENDING" && b === "ED" || b.includes("Ending")) return true;
   return false;
