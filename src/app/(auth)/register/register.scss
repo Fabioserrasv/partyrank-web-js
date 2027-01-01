@@ -1,16 +1,7 @@
-.formRegister{
-  .inputPass{
-    width: 100%;
+.formRegister {
+  .inputPass {
     display: flex;
-    justify-content: space-between;
-    // margin-top: 25px;
-
-    .inputGroup{
-      width: 48%;
-    }
-  }
-
-  .buttonSignup{
-    margin-top: 25px;
+    flex-direction: column;
+    width: 100%;
   }
 }
