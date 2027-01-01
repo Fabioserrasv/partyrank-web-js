@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { ClipboardList, Music, Settings, Users } from "lucide-react";
 import { Dispatch, SetStateAction } from "react";
 import './songset-tabs.scss';
@@ -10,16 +11,17 @@ type SongSetTabsProps = {
 }
 
 const tabOptions = [
-  { value: "songs", display: "Songs", Icon: Music },
-  { value: "users", display: "Users", Icon: Users },
-  { value: "settings", display: "Settings", Icon: Settings },
-  { value: "result", display: "Result", Icon: ClipboardList }
+  { value: "songs", Icon: Music },
+  { value: "users", Icon: Users },
+  { value: "settings", Icon: Settings },
+  { value: "result", Icon: ClipboardList }
 ] as const
 
 export function SongSetTabs({ tab, setTab }: SongSetTabsProps) {
+  const t = useTranslations();
   return (
     <div className="tabs-container">
-      {tabOptions.map(({ value, display, Icon }) => (
+      {tabOptions.map(({ value, Icon }) => (
         <button
           key={value}
           type="button"
@@ -28,7 +30,7 @@ export function SongSetTabs({ tab, setTab }: SongSetTabsProps) {
           onClick={() => { setTab(value) }}
         >
           <Icon size={16} aria-hidden />
-          {display}
+          {t(`songSet.tabs.${value}`)}
         </button>
       ))}
     </div>

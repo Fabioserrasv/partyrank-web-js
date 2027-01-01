@@ -14,6 +14,7 @@ import Navbar from "react-bootstrap/Navbar";
 import Container from 'react-bootstrap/Container';
 import BootstrapNav from 'react-bootstrap/Nav';
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useSession } from "next-auth/react";
 import { useTheme } from '@/context/ThemeContext'
 
@@ -22,6 +23,7 @@ type NavProps = {
 }
 
 export function Nav({ user }: NavProps) {
+  const t = useTranslations("nav");
   const { isDarkMode } = useTheme();
   const pathname = usePathname();
   const { invites, hasError, reload } = useInvites();
@@ -42,31 +44,31 @@ export function Nav({ user }: NavProps) {
     >
       <Container fluid>
         {/* <Navbar.Brand href="/">Party Rank</Navbar.Brand> */}
-        <Navbar.Toggle aria-controls="basic-navbar-nav" />
+        <Navbar.Toggle aria-controls="basic-navbar-nav" label={t("toggleNavigation")} />
         {/* Em telas menores o menu fica recolhido, então o sino aparece direto na barra */}
         <Notifications invites={invites} hasError={hasError} reload={reload} className="d-flex d-xl-none" />
         <Navbar.Collapse id="basic-navbar-nav">
           <BootstrapNav className="me-auto">
             <BootstrapNav.Link href="/home" className={"d-flex " + isActive('/home')}>
               <Home />
-              <span className="ms-1">Home</span>
+              <span className="ms-1">{t("home")}</span>
             </BootstrapNav.Link>
             <BootstrapNav.Link href="/songsets" className={"d-flex " + isActive('/songsets')}>
               <Library />
-              <span className="ms-1">My Song Sets</span>
+              <span className="ms-1">{t("mySongSets")}</span>
             </BootstrapNav.Link>
             <BootstrapNav.Link href="/songfinder" className={"d-flex " + isActive('/songfinder')}>
               <FolderSearch2 />
-              <span className="ms-1">Song Finder</span>
+              <span className="ms-1">{t("songFinder")}</span>
             </BootstrapNav.Link>
             <BootstrapNav.Link href="/users" className={"d-flex " + isActive('/users')}>
               <Users />
-              <span className="ms-1">Users</span>
+              <span className="ms-1">{t("users")}</span>
             </BootstrapNav.Link>
           </BootstrapNav>
           <Link className="buttonCreate" href={"/songsets/create/0"}>
             <Button
-              name="New song set"
+              name={t("newSongSet")}
             />
           </Link>
           <Notifications invites={invites} hasError={hasError} reload={reload} className="d-none d-xl-flex me-3" />

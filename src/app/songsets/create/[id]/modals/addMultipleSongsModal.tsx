@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/button/Button";
 import Modal from "@/components/modal";
 import { Dispatch, SetStateAction, useState } from "react";
@@ -20,6 +21,7 @@ type AddMultipleSongsModalProps = {
 }
 
 export function AddMultipleSongsModal({ changeAddMultipleSongsModalOpen, addMultipleSongsToSongSetState, songSet, user, isSetCreator }: AddMultipleSongsModalProps) {
+  const t = useTranslations();
   const [isLoading, setIsLoadind] = useState<boolean>(false);
   const [songs, setSongs] = useState<string>('');
 
@@ -51,7 +53,7 @@ export function AddMultipleSongsModal({ changeAddMultipleSongsModalOpen, addMult
 
       for(const song of songsData) {
         if(song.pickedById && Number(song.pickedById) !== songSet.user?.id && !songSet.usersOn?.some(userOn => userOn.user.id === Number(song.pickedById))) {
-          toast.error("User not found to pick the song");
+          toast.error(t("toast.pickerNotFound"));
           return;
         }
       }
@@ -59,7 +61,7 @@ export function AddMultipleSongsModal({ changeAddMultipleSongsModalOpen, addMult
       const newSongs = await handleAddMultipleSongsFormSubmit(songsData, songSet.publicId)
 
       if(newSongs){
-        toast.success("Songs added successfully")
+        toast.success(t("toast.songsAdded"))
 
         const newSongsNotInSongSet = newSongs.filter(song => !songSet.songs!.some(s => s.id === song.id))
 
@@ -67,11 +69,11 @@ export function AddMultipleSongsModal({ changeAddMultipleSongsModalOpen, addMult
 
         changeAddMultipleSongsModalOpen(false)
       }else{
-        toast.error("Something went wrong");
+        toast.error(t("common.somethingWentWrong"));
       }
     }catch (error) {
       console.log(error);
-      toast.error("Something went wrong")
+      toast.error(t("common.somethingWentWrong"))
     } finally {
       setIsLoadind(false)
     }
@@ -79,18 +81,18 @@ export function AddMultipleSongsModal({ changeAddMultipleSongsModalOpen, addMult
 
   return (
     <Modal
-      title="Add Multiple Songs"
+      title={t("songForm.addMultiple")}
       className="lg songFinderModal"
       closeModal={changeAddMultipleSongsModalOpen}
     >
       <div className="examples">
-        <h4>Example:</h4>
+        <h4>{t("songForm.example")}</h4>
         <span>{exampleJson}</span>
       </div>
 
       <div>
         <Textarea
-          displayName="Songs"
+          displayName={t("songForm.songs")}
           name="songs"
           content={songs}
           onChange={(e) => { setSongs(e.target.value) }}
@@ -99,7 +101,7 @@ export function AddMultipleSongsModal({ changeAddMultipleSongsModalOpen, addMult
       </div>
         
       <Button
-        name="Add Songs"
+        name={t("songForm.addSongs")}
         onClick={() => { submitFormAddMultipleSongs() }}
       />
 

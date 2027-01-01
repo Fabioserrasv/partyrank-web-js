@@ -1,4 +1,6 @@
 'use client'
+import { useValidationMessage } from "@/i18n/validation";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/button/Button";
 import { Input } from "@/components/input"
 import { Select } from "@/components/select";
@@ -26,6 +28,8 @@ type AddSongFormValuesInput = z.input<typeof addSongSchema>
 type AddSongFormValuesOutput = z.output<typeof addSongSchema>
 
 export function AddSongForm({ updateSongState, song, addSongToSongSetState, songSet, isSetCreator, user }: AddSongFormProps) {
+  const t = useTranslations();
+  const getError = useValidationMessage();
   const { register, handleSubmit, formState: { errors }, setValue } = useForm<AddSongFormValuesInput, unknown, AddSongFormValuesOutput>({
     resolver: zodResolver(addSongSchema)
   });
@@ -82,10 +86,10 @@ export function AddSongForm({ updateSongState, song, addSongToSongSetState, song
         })
         initialSongValue.type = payload.type
         updateSongState(initialSongValue)
-        toast.success("Song added successfully")
+        toast.success(t("toast.songAdded"))
       }
     } catch (error) {
-      toast.error("Something went wrong")
+      toast.error(t("common.somethingWentWrong"))
     } finally {
       setIsLoadind(false);
     }
@@ -111,9 +115,9 @@ export function AddSongForm({ updateSongState, song, addSongToSongSetState, song
       {isLoading && <LoadingComponent />}
       <Input
         required={true}
-        displayName="Anime"
+        displayName={t("songForm.anime")}
         placeholder="Mawaru Penguindrum..."
-        errorMessage={errors.anime?.message}
+        errorMessage={getError(errors.anime?.message)}
         {...register("anime")}
         defaultValue={song.anime}
         value={song.anime}
@@ -121,9 +125,9 @@ export function AddSongForm({ updateSongState, song, addSongToSongSetState, song
       />
       <Input
         required={true}
-        displayName="Artist"
+        displayName={t("songForm.artist")}
         placeholder="Triple H..."
-        errorMessage={errors.artist?.message}
+        errorMessage={getError(errors.artist?.message)}
         {...register("artist")}
         defaultValue={song.artist}
         value={song.artist}
@@ -131,9 +135,9 @@ export function AddSongForm({ updateSongState, song, addSongToSongSetState, song
       />
       <Input
         required={true}
-        displayName="Name"
+        displayName={t("songForm.name")}
         placeholder="DEAR FUTURE feat. Yui Horie..."
-        errorMessage={errors.name?.message}
+        errorMessage={getError(errors.name?.message)}
         {...register("name")}
         defaultValue={song.name}
         value={song.name}
@@ -141,9 +145,9 @@ export function AddSongForm({ updateSongState, song, addSongToSongSetState, song
       />
       <Input
         required={true}
-        displayName="Embed Link"
+        displayName={t("songForm.embedLink")}
         placeholder="https://drive.goog..."
-        errorMessage={errors.link?.message}
+        errorMessage={getError(errors.link?.message)}
         {...register("link")}
         defaultValue={song.link}
         value={song.link}
@@ -151,42 +155,42 @@ export function AddSongForm({ updateSongState, song, addSongToSongSetState, song
       />
       <Input
         required={false}
-        displayName="Image URL"
+        displayName={t("songForm.imageUrl")}
         placeholder="https://example.com/image.jpg"
-        errorMessage={errors.imageUrl?.message}
+        errorMessage={getError(errors.imageUrl?.message)}
         {...register("imageUrl")}
         defaultValue={song.imageUrl}
         value={song.imageUrl}
         onChange={onAddSongInputChange}
       />
-      <label className="checkboxGroup" title="The video generator shortens or mutes this song">
+      <label className="checkboxGroup" title={t("songForm.copyrightHelp")}>
         <input
           type="checkbox"
           {...register("copyright")}
           checked={song.copyright ?? false}
           onChange={e => updateSongState({ ...song, copyright: e.target.checked })}
         />
-        Copyrighted on YouTube
+        {t("songForm.copyright")}
       </label>
       <Select
         required={true}
-        displayName="Type"
+        displayName={t("songForm.type")}
         {...register("type")}
         value={song.type}
         onChange={e => updateSongState({ ...song, type: e.target.value as SongType })}
       >
-        <option value="OPENING">Opening</option>
-        <option value="ENDING">Ending</option>
-        <option value="INSERT_SONG">Insert Song</option>
+        <option value="OPENING">{t("options.songType.OPENING")}</option>
+        <option value="ENDING">{t("options.songType.ENDING")}</option>
+        <option value="INSERT_SONG">{t("options.songType.INSERT_SONG")}</option>
       </Select>
       {songSet.pickSystem === "PICKED_BY_PARTICIPANTS" && (
         <Select
           required={true}
-          displayName="Picked By"
-          errorMessage={errors.pickedById?.message}
+          displayName={t("songForm.pickedBy")}
+          errorMessage={getError(errors.pickedById?.message)}
           options={pickers.map(({ id, username }) => ({ value: id, display: username }))}
           {...register("pickedById")}
-          placeholder="Choose a participant"
+          placeholder={t("songSet.chooseParticipant")}
           value={song.pickedById ?? (isSetCreator ? "" : user.id)}
           onChange={e => updateSongState({ ...song, pickedById: Number(e.target.value) })}
         ></Select>
@@ -195,14 +199,14 @@ export function AddSongForm({ updateSongState, song, addSongToSongSetState, song
         {
           song.id !== 0 &&
           <Button
-            name="Clear"
+            name={t("songForm.clear")}
             className="clearButton"
             type="button"
             onClick={clearSong}
           />
         }
         <Button
-          name={song.id == 0 ? "Add" : "Update"}
+          name={t(song.id == 0 ? "songForm.add" : "songForm.update")}
           type="submit"
         />
       </div>

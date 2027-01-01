@@ -1,4 +1,6 @@
 'use client'
+import { useValidationMessage } from "@/i18n/validation";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/button/Button";
 import { Input } from "@/components/input";
 import { Select } from "@/components/select";
@@ -21,6 +23,8 @@ type SongFinderFormProps = {
 type SongFinderFormValues = z.infer<typeof songFinderSchema>
 
 export function SongFinderForm({ populateTableSongsWeb, services }: SongFinderFormProps) {
+  const t = useTranslations();
+  const getError = useValidationMessage();
   const { register, handleSubmit, formState: { errors } } = useForm<SongFinderFormValues>({
     resolver: zodResolver(songFinderSchema)
   });
@@ -42,7 +46,7 @@ export function SongFinderForm({ populateTableSongsWeb, services }: SongFinderFo
       }
       
     } catch (error) {
-      toast.error("Something went wrong!")
+      toast.error(t("common.somethingWentWrong"))
     } finally {
       setIsLoadind(false);
     }
@@ -53,27 +57,27 @@ export function SongFinderForm({ populateTableSongsWeb, services }: SongFinderFo
       {isLoading && <LoadingComponent />}
       <div className="inputsSongFinder">
         <Input
-          displayName="Anime"
+          displayName={t("songFinder.anime")}
           placeholder="FLCL..."
           {...register('query')}
-          errorMessage={errors.query?.message}
+          errorMessage={getError(errors.query?.message)}
         />
         <Input
-          displayName="Song"
+          displayName={t("songFinder.song")}
           placeholder="Ride on shooting star..."
           {...register('songName')}
-          errorMessage={errors.songName?.message}
+          errorMessage={getError(errors.songName?.message)}
         />
         <Input
-          displayName="Artist"
+          displayName={t("songFinder.artist")}
           placeholder="the pillows..."
           {...register('artistName')}
-          errorMessage={errors.artistName?.message}
+          errorMessage={getError(errors.artistName?.message)}
         />
         <Select
-          displayName="Service"
+          displayName={t("songFinder.service")}
           {...register('serviceName')}
-          errorMessage={errors.serviceName?.message}
+          errorMessage={getError(errors.serviceName?.message)}
         >
           {
             services ? services.map((service) => {
@@ -83,7 +87,7 @@ export function SongFinderForm({ populateTableSongsWeb, services }: SongFinderFo
             }) : <></>
           }
         </Select>
-        <Button type="submit">
+        <Button type="submit" aria-label={t("songFinder.search")}>
           <Search className="iconSearch" />
         </Button>
       </div>

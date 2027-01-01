@@ -1,4 +1,6 @@
 'use client'
+import { useValidationMessage } from "@/i18n/validation";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/button/Button";
 import { Input } from "@/components/input";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -21,6 +23,8 @@ type createUpdateSongSetFormProps = {
 }
 
 export function CreateUpdateSongSetForm({ songSet, user, setTab, setSongSet, buttonName }: createUpdateSongSetFormProps) {
+  const t = useTranslations();
+  const getError = useValidationMessage();
   const { register, handleSubmit, formState: { errors }, setValue } = useForm<SongSetPostData>({
     resolver: zodResolver(createSongSetSchema)
   });
@@ -43,11 +47,11 @@ export function CreateUpdateSongSetForm({ songSet, user, setTab, setSongSet, but
     try {
       setIsLoadind(true);
       if (await handleDeleteSongSet(songSet.publicId)) {
-        toast.success("Song Set deleted successfully");
+        toast.success(t("toast.songSetDeleted"));
         push(`/songsets`);
       }
     } catch (error) {
-      toast.error("Something went wrong")
+      toast.error(t("common.somethingWentWrong"))
     } finally {
       setIsLoadind(false);
     }
@@ -64,9 +68,9 @@ export function CreateUpdateSongSetForm({ songSet, user, setTab, setSongSet, but
       }
 
       updateSetSongSet(songSet.name, songSet.anilistLink, savedSet);
-      toast.success(`Song set ${isNew ? "created" : "updated"} successfully`)
+      toast.success(t(isNew ? "toast.songSetCreated" : "toast.songSetUpdated"))
     } catch (error) {
-      toast.error("Something went wrong")
+      toast.error(t("common.somethingWentWrong"))
     } finally {
       setIsLoadind(false);
     }
@@ -86,17 +90,17 @@ export function CreateUpdateSongSetForm({ songSet, user, setTab, setSongSet, but
       {
         deleteModalOpen &&
         <ActionModal
-          title="Are you sure you want to delete this song set?"
+          title={t("songSet.deleteConfirm")}
           firstButton={
             {
-              description: "Yes",
+              description: t("confirm.yes"),
               color: "#238636",
               func: () => { onSubmitDeleteSongSet() }
             }
           }
           secondButton={
             {
-              description: "No",
+              description: t("confirm.no"),
               color: "#f31818",
               func: () => { setDeleteModalOpen(false) }
             }
@@ -107,18 +111,18 @@ export function CreateUpdateSongSetForm({ songSet, user, setTab, setSongSet, but
       }
 
       <Input
-        displayName="Name"
-        placeholder="All Mawaru Penguindrum songs..."
-        errorMessage={errors.name?.message}
+        displayName={t("songSet.name")}
+        placeholder={t("songSet.namePlaceholder")}
+        errorMessage={getError(errors.name?.message)}
         {...register("name")}
         defaultValue={songSet.name}
         value={songSet.name}
         onChange={onNameInputChange}
       />
       <Input
-        displayName="Anilist link"
+        displayName={t("songSet.anilistLink")}
         placeholder="https://anilist.co/anime/10721/Mawaru-Penguindrum/"
-        errorMessage={errors.anilistLink?.message}
+        errorMessage={getError(errors.anilistLink?.message)}
         {...register("anilistLink")}
         defaultValue={songSet.anilistLink}
         value={songSet.anilistLink}
@@ -128,7 +132,7 @@ export function CreateUpdateSongSetForm({ songSet, user, setTab, setSongSet, but
         {
           (songSet.user?.id == user.id && songSet.id != 0) &&
           <Button
-            name="Delete Song Set"
+            name={t("songSet.delete")}
             type="button"
             className="deletebutton"
             onClick={() => { setDeleteModalOpen(true) }}

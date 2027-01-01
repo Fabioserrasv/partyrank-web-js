@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from "next-intl";
 import './table-paginated-list.scss';
 import React, { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -8,7 +9,6 @@ import Pagination from 'react-bootstrap/Pagination';
 import { AlignEndHorizontal, DoorClosed, DoorOpen, FolderEdit, Play, User } from 'lucide-react';
 import { handleGetCoverImageFromAnilistUrl } from '@/handlers/anilist-api.handlers';
 import { handleAddImageAnimeFormSubmit, handleGetImageAnime } from '@/handlers/image.anime.handleres';
-import { convertSongSetScoreSystemToString } from '@/repositories/songset.repository';
 import Link from 'next/link';
 import { SongSetCover } from './SongSetCover';
 
@@ -27,6 +27,7 @@ type PaginatedItemsProps = {
 }
 
 export function TablePaginatedList({ itemsPerPage, pageType, sets, user, totalSets, page, onChangePage }: PaginatedItemsProps) {
+  const t = useTranslations();
   const pageCount = Math.ceil(totalSets / itemsPerPage);
   // Capas já buscadas no Anilist, pelo link do set
   const [covers, setCovers] = useState<Record<string, string>>({});
@@ -37,11 +38,11 @@ export function TablePaginatedList({ itemsPerPage, pageType, sets, user, totalSe
     try {
       const response = await handleJoinPublicSongSet(songSet.publicId)
       if (response) {
-        toast.success("Joined song set successfully!")
+        toast.success(t("toast.joinedSongSet"))
         push(`/songsets/create/${songSet.publicId}`)
       }
     } catch (error) {
-      toast.error("Something went wrong!")
+      toast.error(t("common.somethingWentWrong"))
     }
   }
 
@@ -93,7 +94,7 @@ export function TablePaginatedList({ itemsPerPage, pageType, sets, user, totalSe
   }
 
   if (sets.length === 0) {
-    return <p className="song-set-empty">No song sets found</p>;
+    return <p className="song-set-empty">{t("songSets.empty")}</p>;
   }
 
   return (
@@ -101,7 +102,6 @@ export function TablePaginatedList({ itemsPerPage, pageType, sets, user, totalSe
       <ul className="song-set-list">
         {sets.map((songSet) => {
           const cover = getCover(songSet);
-          const songCount = songSet.songs.length;
 
           return (
             <li className="song-set-row" key={songSet.id}>
@@ -110,11 +110,11 @@ export function TablePaginatedList({ itemsPerPage, pageType, sets, user, totalSe
                 <Link className="title-area" href={`/songsets/${pageType == 'private' ? 'vote' : 'create'}/${songSet.publicId}`}>
                   <span className="title">{songSet.name}</span>
                 </Link>
-                <span className="songs">{songCount} {songCount === 1 ? 'song' : 'songs'}</span>
+                <span className="songs">{t("songSets.songCount", { count: songSet.songs.length })}</span>
               </div>
               <div className="meta score">
                 <AlignEndHorizontal size={20} aria-hidden />
-                <span>{convertSongSetScoreSystemToString(songSet.scoreSystem)}</span>
+                <span>{t(`options.scoreSystemShort.${songSet.scoreSystem}`)}</span>
               </div>
               <div className="meta user">
                 <User size={20} aria-hidden />
@@ -123,15 +123,15 @@ export function TablePaginatedList({ itemsPerPage, pageType, sets, user, totalSe
               <div className="actions">
                 {pageType == 'private' ? (
                   <>
-                    <Link className="action" href={`/songsets/create/${songSet.publicId}`} title="Edit Song Set" aria-label="Edit Song Set">
+                    <Link className="action" href={`/songsets/create/${songSet.publicId}`} title={t("songSets.edit")} aria-label={t("songSets.edit")}>
                       <FolderEdit aria-hidden />
                     </Link>
-                    <Link className="action" href={`/songsets/vote/${songSet.publicId}`} title="Vote on Song Set" aria-label="Vote on Song Set">
+                    <Link className="action" href={`/songsets/vote/${songSet.publicId}`} title={t("songSets.vote")} aria-label={t("songSets.vote")}>
                       <Play aria-hidden />
                     </Link>
                   </>
                 ) : (
-                  <button type="button" className="action" title="Join Song Set" aria-label="Join Song Set" onClick={() => onJoinPublicSongSet(songSet)}>
+                  <button type="button" className="action" title={t("songSets.join")} aria-label={t("songSets.join")} onClick={() => onJoinPublicSongSet(songSet)}>
                     <DoorClosed className="closed" aria-hidden />
                     <DoorOpen className="open" aria-hidden />
                   </button>

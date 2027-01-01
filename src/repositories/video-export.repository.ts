@@ -46,7 +46,7 @@ export type ExportSongSet = {
   Outputs everything the Party Rank Video Generator needs on a single object
 */
 export function convertDbSetToVideoExport(set: ExportSongSet, clipDuration: number): VideoExportResult {
-  const warnings: string[] = []
+  const warnings: VideoExportWarning[] = []
   const participants = new Map<number, ExportUser>()
 
   const songs = set.songs.flatMap((song) => {
@@ -55,7 +55,7 @@ export function convertDbSetToVideoExport(set: ExportSongSet, clipDuration: numb
 
     // Sem nenhuma nota não existe média, então a música não tem posição no ranking
     if (scores.length == 0) {
-      warnings.push(`"${song.name}" has no votes and was left out.`)
+      warnings.push({ type: "noVotes", song: song.name })
       return []
     }
 
@@ -64,7 +64,7 @@ export function convertDbSetToVideoExport(set: ExportSongSet, clipDuration: numb
       .map(({ user }) => user.username)
 
     if (missing.length > 0) {
-      warnings.push(`"${song.name}" is missing votes from: ${missing.join(", ")}.`)
+      warnings.push({ type: "missingVotes", song: song.name, users: missing })
     }
 
     scores.forEach(({ user }) => participants.set(user.id, user))
@@ -98,7 +98,7 @@ export function convertDbSetToVideoExport(set: ExportSongSet, clipDuration: numb
   songs.forEach((song, index) => { song.position = songs.length - index })
 
   if (participants.size > MAX_PARTICIPANTS) {
-    warnings.push(`The video supports up to ${MAX_PARTICIPANTS} participants, but this set has ${participants.size}.`)
+    warnings.push({ type: "tooManyParticipants", max: MAX_PARTICIPANTS, count: participants.size })
   }
 
   return {

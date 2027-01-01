@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from "next-intl";
 import { Select } from "@/components/select";
 import { Table, TableRow } from "@/components/table";
 import { reverseArray } from "@/lib/utils";
@@ -13,20 +14,10 @@ type SongsTabProps = {
   onDeleteSong: (id: number) => Promise<void>
 }
 
-const formattedTypes = {
-  "OPENING": "Opening",
-  "ENDING": "Ending",
-  "INSERT_SONG": "Insert Song"
-}
-
-const sortOptions = [
-  { value: "inserted_desc", display: "Inserted (DESC)" },
-  { value: "inserted_asc", display: "Inserted (ASC)" },
-  { value: "ranking", display: "Ranking (RESULT)" },
-]
-
+const sortOptions = ["inserted_desc", "inserted_asc", "ranking"] as const;
 
 export function SongsTab({ onDeleteSong, onSongClick, songs, isSetCreator }: SongsTabProps) {
+  const t = useTranslations();
   const [songsTab, setSongsTab] = useState<Song[]>(songs);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
   const [songIdToRemove, setSongIdToRemove] = useState<number | null>(null);
@@ -79,12 +70,14 @@ export function SongsTab({ onDeleteSong, onSongClick, songs, isSetCreator }: Son
     }
   }
 
+  const songToRemove = songsTab.find(song => song.id === songIdToRemove);
+
   return (
     <div className="songsDiv">
       <Select
-        displayName="Sort By"
+        displayName={t("songsTab.sortBy")}
         name="sort"
-        options={sortOptions}
+        options={sortOptions.map(value => ({ value, display: t(`options.sort.${value}`) }))}
         onChange={onChangeSort}
       />
       <Table>
@@ -102,13 +95,13 @@ export function SongsTab({ onDeleteSong, onSongClick, songs, isSetCreator }: Son
                     </span>
                     <span>
                       <Mic2 />
-                      {formattedTypes[song.type]}
+                      {t(`options.songType.${song.type}`)}
                     </span>
                     {
                       song.copyright && (
                         <span>
                           <Copyright />
-                          Copyright
+                          {t("songsTab.copyright")}
                         </span>
                       )
                     }
@@ -146,10 +139,10 @@ export function SongsTab({ onDeleteSong, onSongClick, songs, isSetCreator }: Son
         }
       </Table>
 
-      {isDeleteModalOpen && songIdToRemove !== null && (
+      {isDeleteModalOpen && songToRemove && (
         <ConfirmDeleteModal
-          title="Delete song"
-          message={`Are you sure you want to delete the song ${songsTab.find(s => s.id === songIdToRemove)?.artist} - ${songsTab.find(s => s.id === songIdToRemove)?.name}?`}
+          title={t("songsTab.deleteTitle")}
+          message={t("songsTab.deleteConfirm", { artist: songToRemove.artist, name: songToRemove.name })}
           onConfirm={handleConfirmDelete}
           onCancel={closeDeleteModal}
         />

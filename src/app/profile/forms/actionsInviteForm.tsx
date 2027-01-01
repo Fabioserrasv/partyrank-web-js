@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from "next-intl";
 import toast from "react-hot-toast";
 import { Check, X } from "lucide-react"
 import { useState } from "react";
@@ -11,6 +12,7 @@ type ActionsInviteProps = {
 }
 
 export function ActionsInvite({ invite }: ActionsInviteProps) {
+  const t = useTranslations();
   const [isLoading, setIsLoadind] = useState<boolean>(false);
 
   async function onAnswerInvite(publicId: string, accept: boolean) {
@@ -21,12 +23,11 @@ export function ActionsInvite({ invite }: ActionsInviteProps) {
         accept
       );
 
-      const verb = accept ? "Accepted" : "Declined";
       emitInviteAnswered(publicId)
 
-      toast.success(`Invite ${verb} successfully!`)
+      toast.success(t(accept ? "notifications.accepted" : "notifications.declined"))
     } catch (error) {
-      toast.error("Something went wrong!")
+      toast.error(t("common.somethingWentWrong"))
     } finally {
       setIsLoadind(false);
     }

@@ -1,4 +1,6 @@
 'use client'
+import { useValidationMessage } from "@/i18n/validation";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/button/Button";
 import { Input } from "@/components/input";
 import { LoadingComponent } from "@/components/loading-component";
@@ -20,6 +22,8 @@ type InviteUserFormProps = {
 }
 
 export function InviteUserForm({ songSet, addInvite }: InviteUserFormProps) {
+  const t = useTranslations();
+  const getError = useValidationMessage();
   const { register, handleSubmit, formState: { errors }, reset } = useForm<InviteUserSchema>({
     resolver: zodResolver(inviteUserSchema)
   });
@@ -35,7 +39,7 @@ export function InviteUserForm({ songSet, addInvite }: InviteUserFormProps) {
     const username = data.username.trim();
 
     if (isInSet(username)) {
-      toast.error("This user is already in the song set");
+      toast.error(t("toast.userAlreadyInSet"));
       return;
     }
 
@@ -44,15 +48,15 @@ export function InviteUserForm({ songSet, addInvite }: InviteUserFormProps) {
       const user = await handleInviteUser(songSet.publicId, username)
 
       if (user) {
-        toast.success("User invited successfully!")
+        toast.success(t("toast.userInvited"))
         addInvite({ accepted: false, songSet, user })
         reset();
         return;
       }
 
-      toast.error("User is not accepting invitation or does not exist.")
+      toast.error(t("toast.userNotInvited"))
     } catch (error) {
-      toast.error("User is not accepting invitation or does not exist.")
+      toast.error(t("toast.userNotInvited"))
     } finally {
       setIsLoadind(false);
     }
@@ -63,15 +67,15 @@ export function InviteUserForm({ songSet, addInvite }: InviteUserFormProps) {
       {isLoading && <LoadingComponent />}
       <Input
         id="username"
-        displayName="Username"
-        placeholder="Who do you want to invite?"
+        displayName={t("usersTab.username")}
+        placeholder={t("usersTab.usernamePlaceholder")}
         autoComplete="off"
         {...register('username')}
-        errorMessage={errors.username?.message}
+        errorMessage={getError(errors.username?.message)}
       />
       <Button type="submit" disabled={isLoading}>
         <UserPlus size={18} aria-hidden />
-        Invite
+        {t("usersTab.invite")}
       </Button>
     </form>
   )

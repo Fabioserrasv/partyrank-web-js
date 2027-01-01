@@ -3,6 +3,7 @@ import { User } from "next-auth";
 import { NavDropdown } from "../navDropdown/navDropdown";
 import { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
 import { ProfilePicture } from "@/components/profile-picture";
 
 type NavUserProps = {
@@ -10,6 +11,7 @@ type NavUserProps = {
 };
 
 export function NavUser({ user }: NavUserProps) {
+  const t = useTranslations("nav");
   const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false);
   const { data: session } = useSession();
   const imageUrl = session?.user?.imageUrl ?? user.imageUrl;
@@ -66,7 +68,7 @@ export function NavUser({ user }: NavUserProps) {
       >
         <span className="info">
           <span className="name">{user.username}</span>
-          <span className="avg">Average: {user.average ?? "-"}</span>
+          <span className="avg">{t("average", { value: user.average ?? "-" })}</span>
         </span>
         <ProfilePicture userId={user.id} imageUrl={imageUrl} width={0} height={0} />
       </button>

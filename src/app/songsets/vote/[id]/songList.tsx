@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from "next-intl";
 
 type SongListProps = {
   songs: Song[];
@@ -9,6 +10,7 @@ type SongListProps = {
 }
 
 export function SongList({ songs, suggestions, selectedSongId, onSongSelect, getSessionDataSong }: SongListProps) {
+  const t = useTranslations();
   return (
     <ol className="list">
       {songs.map((song, index) => {
@@ -33,15 +35,15 @@ export function SongList({ songs, suggestions, selectedSongId, onSongSelect, get
               {suggestion ? (
                 <span
                   className="song-score suggested"
-                  title="Your score in another party rank"
-                  aria-label={`Not voted yet. Your score in another party rank: ${suggestion.value}`}
+                  title={t("songList.suggestion")}
+                  aria-label={t("songList.suggestionLabel", { score: String(suggestion.value) })}
                 >
                   {suggestion.value}?
                 </span>
               ) : (
                 <span
                   className={`song-score ${vote.new ? '' : 'voted'}`}
-                  aria-label={vote.new ? 'Not voted yet' : `Your score: ${vote.score}`}
+                  aria-label={vote.new ? t("songList.notVoted") : t("songList.yourScore", { score: String(vote.score) })}
                 >
                   {vote.new ? '–' : vote.score}
                 </span>

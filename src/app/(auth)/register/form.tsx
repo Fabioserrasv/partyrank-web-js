@@ -1,5 +1,7 @@
 'use client'
 
+import { useValidationMessage } from "@/i18n/validation";
+import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { Form } from "@/components/form";
 import { Input } from "@/components/input";
@@ -16,6 +18,8 @@ type FormRegisterProps = {
 type UserRegister = z.infer<typeof registerSchema>;
 
 export function FormRegister({  }: FormRegisterProps) {
+  const t = useTranslations();
+  const getError = useValidationMessage();
   const { push } = useRouter();
   const { register, handleSubmit, formState: { errors }, setValue } = useForm<UserRegister>({
     resolver: zodResolver(registerSchema)
@@ -26,14 +30,14 @@ export function FormRegister({  }: FormRegisterProps) {
       const newUser = await handleCreateUserForm(data)
 
       if (newUser) {
-        toast.success("User created successfully")
+        toast.success(t("toast.userCreated"))
         push("/login");
         return;
       }
 
-      toast.error("Something went wrong")
+      toast.error(t("common.somethingWentWrong"))
     } catch (error) {
-      toast.error("Something went wrong")
+      toast.error(t("common.somethingWentWrong"))
     }
   }
 
@@ -41,10 +45,10 @@ export function FormRegister({  }: FormRegisterProps) {
     <Form className="formRegister" onSubmit={handleSubmit(onSubmitRegister)}>
 
       <Input
-        displayName="Username"
+        displayName={t("auth.username")}
         type="text"
         className="nameInput"
-        errorMessage={errors.username?.message}
+        errorMessage={getError(errors.username?.message)}
         placeholder="xxNarutoxx..."
         {...register("username")}
       />
@@ -53,7 +57,7 @@ export function FormRegister({  }: FormRegisterProps) {
         displayName="Email"
         type="email"
         className="emailInput"
-        errorMessage={errors.email?.message}
+        errorMessage={getError(errors.email?.message)}
         placeholder="example@example.com"
         {...register("email")}
       />
@@ -62,31 +66,31 @@ export function FormRegister({  }: FormRegisterProps) {
         displayName="Confirm Email"
         type="email"
         className="confirmEmailInput"
-        errorMessage={errors.confirmEmail?.message}
+        errorMessage={getError(errors.confirmEmail?.message)}
         placeholder="example@example.com"
         {...register("confirmEmail")}
       /> */}
 
       <div className="inputPass">
         <Input
-          displayName="Password"
+          displayName={t("auth.password")}
           type="password"
           placeholder="***********"
-          errorMessage={errors.password?.message}
+          errorMessage={getError(errors.password?.message)}
           {...register("password", { required: true })}
         />
 
         <Input
-          displayName="Repeat Password"
+          displayName={t("auth.repeatPassword")}
           type="password"
           placeholder="***********"
-          errorMessage={errors.repassword?.message}
+          errorMessage={getError(errors.repassword?.message)}
           {...register("repassword", { required: true })}
         />
 
       </div>
 
-      <Button name="Sign up" className="buttonSignup" />
+      <Button name={t("auth.signUp")} className="buttonSignup" />
     </Form>
   )
 }

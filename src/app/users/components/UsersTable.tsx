@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from "next-intl";
 import { ProfilePicture } from "@/components/profile-picture";
 import { ChartNoAxesColumn, ListMusic } from 'lucide-react';
 import Pagination from 'react-bootstrap/Pagination';
@@ -11,12 +12,13 @@ type UsersTableProps = {
 }
 
 export function UsersTable({ users, itemsPerPage = 10 }: UsersTableProps) {
+  const t = useTranslations();
   const [page, setPage] = useState(0);
   const pageCount = Math.ceil(users.length / itemsPerPage);
   const offset = page * itemsPerPage;
 
   if (users.length === 0) {
-    return <p className="users-empty">No users found</p>;
+    return <p className="users-empty">{t("users.empty")}</p>;
   }
 
   return (
@@ -32,11 +34,11 @@ export function UsersTable({ users, itemsPerPage = 10 }: UsersTableProps) {
               <span className="username">{user.username}</span>
               <div className="stat participations">
                 <ListMusic size={20} aria-hidden />
-                <span><b>{user.participations}</b> {user.participations === 1 ? 'party rank' : 'party ranks'}</span>
+                <span>{t.rich("users.participations", { count: user.participations, b: (chunks) => <b>{chunks}</b> })}</span>
               </div>
               <div className="stat average">
                 <ChartNoAxesColumn size={20} aria-hidden />
-                <span>Average: <b>{user.average}</b></span>
+                <span>{t.rich("users.average", { value: String(user.average), b: (chunks) => <b>{chunks}</b> })}</span>
               </div>
             </li>
           );

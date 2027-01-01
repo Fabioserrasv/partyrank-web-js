@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { FormLogin } from './form';
 import { redirect } from 'next/navigation';
 import { getServerSession } from "next-auth/next"
@@ -5,6 +6,7 @@ import Link from 'next/link';
 import { Card } from '@/components/card';
 
 export default async function Login() {
+  const t = await getTranslations();
   const session = await getServerSession();
 
   if (session?.user) {
@@ -16,7 +18,7 @@ export default async function Login() {
       <FormLogin />
       <div className='authLinks'>
         <Link href={'/register'} className='linkCreate'>
-          Create your account
+          {t("auth.createAccount")}
         </Link>
         {/* <Link href={'/register'} className='linkCreate'>
           Forgot password?

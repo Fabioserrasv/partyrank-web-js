@@ -1,16 +1,19 @@
 'use client'
+import { useTranslations } from "next-intl";
 import { Suspense } from 'react';
 import './auth.scss';
 import { usePathname } from "next/navigation";
 import { LoadingComponent } from '@/components/loading-component';
+import { LanguageSelect } from '@/components/language-select';
 
 export default function RegisterLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+  const t = useTranslations();
   const pathname = usePathname();
-  const subtitle = pathname.includes('register') ? 'Sign up' : pathname.includes('login') ? 'Sign in' : '';
+  const subtitle = pathname.includes('register') ? t("auth.signUp") : pathname.includes('login') ? t("auth.signIn") : '';
 
   return (
     <div className="authPage">
@@ -23,6 +26,9 @@ export default function RegisterLayout({
         <Suspense fallback={<LoadingComponent />}>
           {children}
         </Suspense>
+        <div className="authLanguage">
+          <LanguageSelect />
+        </div>
       </div>
     </div>
   )

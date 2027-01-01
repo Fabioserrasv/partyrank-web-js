@@ -4,6 +4,8 @@ import './navDropdown.scss';
 import { signOut } from "next-auth/react";
 import { forwardRef } from "react";
 import { useTheme } from "@/context/ThemeContext";
+import { useTranslations } from "next-intl";
+import { LanguageSelect } from "@/components/language-select";
 import Link from "next/link";
 
 type NavDropdownProps = {
@@ -11,25 +13,30 @@ type NavDropdownProps = {
 }
 
 const NavDropdown = forwardRef<HTMLUListElement, NavDropdownProps>(({ isOpen }: NavDropdownProps, ref) => {
-  const { isDarkMode, toggleTheme } = useTheme();
+  const t = useTranslations("nav");
+  const { toggleTheme } = useTheme();
 
   return (
     <ul ref={ref} className={`dropdown-menu ${isOpen ? 'active' : 'inactive'}`} >
       <Link href="/profile">
         <li className="item">
           <User className="icon" />
-          <span>Profile</span>
+          <span>{t("profile")}</span>
         </li>
       </Link>
 
       <li className="item" onClick={() => { toggleTheme() }}>
         <Moon className="icon" />
-        <span>Change Theme</span>
+        <span>{t("changeTheme")}</span>
+      </li>
+
+      <li className="language-item">
+        <LanguageSelect />
       </li>
 
       <li className="item" onClick={() => { signOut() }}>
         <LogOut className="icon" />
-        <span>Sign out</span>
+        <span>{t("signOut")}</span>
       </li>
     </ul>
   )

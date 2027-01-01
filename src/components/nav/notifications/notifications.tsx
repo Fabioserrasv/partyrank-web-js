@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bell, Check, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import toast from "react-hot-toast";
 import { handleAnswerInvite } from "@/handlers/songset.handlers";
 import { emitInviteAnswered } from "./signal";
@@ -15,6 +16,8 @@ type NotificationsProps = {
 }
 
 export function Notifications({ invites, hasError, reload, className = '' }: NotificationsProps) {
+  const t = useTranslations("notifications");
+  const tCommon = useTranslations("common");
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [answeringId, setAnsweringId] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -49,10 +52,10 @@ export function Notifications({ invites, hasError, reload, className = '' }: Not
       setAnsweringId(invite.songSetPublicId);
       await handleAnswerInvite(invite.songSetPublicId, accept);
       emitInviteAnswered(invite.songSetPublicId);
-      toast.success(`Invite ${accept ? "accepted" : "declined"} successfully!`);
+      toast.success(t(accept ? "accepted" : "declined"));
       router.refresh();
     } catch (error) {
-      toast.error("Something went wrong!");
+      toast.error(tCommon("somethingWentWrong"));
       reload();
     } finally {
       setAnsweringId(null);
@@ -64,7 +67,7 @@ export function Notifications({ invites, hasError, reload, className = '' }: Not
       <button
         type="button"
         className="notificationsButton"
-        aria-label={`Notifications (${invites.length})`}
+        aria-label={t("buttonLabel", { count: invites.length })}
         aria-expanded={isOpen}
         onClick={toggle}
       >
@@ -76,21 +79,25 @@ export function Notifications({ invites, hasError, reload, className = '' }: Not
 
       {isOpen && (
         <div className="notificationsPanel">
-          <strong className="notificationsTitle">Notifications</strong>
+          <strong className="notificationsTitle">{t("title")}</strong>
           {hasError && (
             <div className="notificationsError" role="alert">
-              <p>Could not load notifications.</p>
-              <button type="button" onClick={reload}>Try again</button>
+              <p>{t("loadError")}</p>
+              <button type="button" onClick={reload}>{tCommon("tryAgain")}</button>
             </div>
           )}
           {invites.length === 0 ? (
-            !hasError && <p className="notificationsEmpty">No new notifications</p>
+            !hasError && <p className="notificationsEmpty">{t("empty")}</p>
           ) : (
             <ul>
               {invites.map(invite => (
                 <li key={invite.songSetPublicId}>
                   <p>
-                    <b>{invite.hostName}</b> invited you to <b>{invite.songSetName}</b>
+                    {t.rich("invite", {
+                      host: invite.hostName,
+                      songSet: invite.songSetName,
+                      b: (chunks) => <b>{chunks}</b>
+                    })}
                   </p>
                   <div className="notificationsActions">
                     <button
@@ -99,7 +106,7 @@ export function Notifications({ invites, hasError, reload, className = '' }: Not
                       disabled={answeringId !== null}
                       onClick={() => answer(invite, true)}
                     >
-                      <Check size={16} aria-hidden /> Accept
+                      <Check size={16} aria-hidden /> {t("accept")}
                     </button>
                     <button
                       type="button"
@@ -107,7 +114,7 @@ export function Notifications({ invites, hasError, reload, className = '' }: Not
                       disabled={answeringId !== null}
                       onClick={() => answer(invite, false)}
                     >
-                      <X size={16} aria-hidden /> Decline
+                      <X size={16} aria-hidden /> {t("decline")}
                     </button>
                   </div>
                 </li>

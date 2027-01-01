@@ -1,4 +1,5 @@
 .tabs-container {
+  container-type: inline-size;
   display: flex;
   gap: 4px;
   width: 100%;
@@ -32,6 +33,13 @@
       // As quatro abas não cabem com ícone em celulares muito estreitos
       @media (max-width: 359.98px) {
         display: none;
+      }
+
+      // Fora do inglês os nomes costumam ser maiores, e o painel ao lado do conteúdo é estreito
+      &:not(:lang(en)) {
+        @container (max-width: 360px) {
+          display: none;
+        }
       }
     }
 

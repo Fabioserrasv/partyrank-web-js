@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { CreateUpdateSongSetForm } from "./forms/createUpdateSongSetForm";
 import { AddSongForm } from "./forms/addSongForm";
@@ -63,6 +64,7 @@ export const initialSongValue: AddSongFormSchema = {
 }
 
 export function ClientCreateSongPage({ dbSet, user, services }: ClientCreateSongPageProps) {
+  const t = useTranslations();
   const [songSet, setSongSet] = useState<SongSet>(initialValue)
   const [song, setSong] = useState<AddSongFormSchema>(initialSongValue)
   const [songFinderModalOpen, setSongFinderModalOpen] = useState<boolean>(false);
@@ -75,8 +77,8 @@ export function ClientCreateSongPage({ dbSet, user, services }: ClientCreateSong
   const canAddSongs = isSetCreator || (songSet.pickSystem == 'PICKED_BY_PARTICIPANTS'
     && Boolean(songSet.usersOn?.some(userOn => userOn.accepted && userOn.user.id == user.id)));
 
-  const cardTitle = dbSet == null ? "Create new Song set" : "Edit song set"
-  const buttonTitle = dbSet == null ? "Create" : "Update";
+  const cardTitle = dbSet == null ? t("songSet.createTitle") : t("songSet.editTitle")
+  const buttonTitle = dbSet == null ? t("songSet.create") : t("songSet.update");
 
   function addSongToSongSetState(song: Song) {
     let newSong = true
@@ -122,7 +124,7 @@ export function ClientCreateSongPage({ dbSet, user, services }: ClientCreateSong
 
     if (result) {
       deleteSongToSongSetState(id)
-      toast.success("Song deleted successfully")
+      toast.success(t("toast.songDeleted"))
     }
   }
 
@@ -130,7 +132,7 @@ export function ClientCreateSongPage({ dbSet, user, services }: ClientCreateSong
     if (!canAddSongs) return;
 
     if (!isSetCreator && song.pickedBy?.id != user.id) {
-      toast.error("You can only edit the songs you picked");
+      toast.error(t("toast.onlyEditPicked"));
       return;
     }
 
@@ -160,7 +162,7 @@ export function ClientCreateSongPage({ dbSet, user, services }: ClientCreateSong
       const result = await handleLeaveSongSet(songSet.publicId);
 
       if (result) {
-        toast.success("Leaved song set successfully");
+        toast.success(t("toast.leftSongSet"));
         push("/songsets");
       }
     } catch (error) {
@@ -177,11 +179,11 @@ export function ClientCreateSongPage({ dbSet, user, services }: ClientCreateSong
     try {
       const response = await handleJoinPublicSongSet(songSet.publicId)
       if (response) {
-        toast.success("Joined song set successfully!")
+        toast.success(t("toast.joinedSongSet"))
         push("/songsets/vote/" + songSet.publicId);
       }
     } catch (error) {
-      toast.error("Something went wrong!")
+      toast.error(t("common.somethingWentWrong"))
       console.log(error)
     }
   }
@@ -250,14 +252,14 @@ export function ClientCreateSongPage({ dbSet, user, services }: ClientCreateSong
               <div className="buttons">
                 {songSet.usersOn?.some(userOn => userOn.user.id == user.id) ? (
                   <Button
-                    name='Leave Song Set'
+                    name={t("songSet.leave")}
                     className="leave-button"
                     type="button"
                     onClick={openLeaveModal}
                   />
                 ) : (
                   <Button
-                    name='Join Song Set'
+                    name={t("songSet.join")}
                     className="join-button"
                     type="button"
                     onClick={() => onJoinPublicSongSet(songSet)}
@@ -272,11 +274,11 @@ export function ClientCreateSongPage({ dbSet, user, services }: ClientCreateSong
             <>
               <div className="songFormSection">
                 <div className="sectionTitle">
-                  <h3>Manage song</h3>
-                  <Button type="button" title="Search on Song Finder" className="search-button" onClick={() => { setSongFinderModalOpen(true) }}>
+                  <h3>{t("songForm.title")}</h3>
+                  <Button type="button" title={t("songForm.searchOnSongFinder")} className="search-button" onClick={() => { setSongFinderModalOpen(true) }}>
                     <Search className="icon" />
                   </Button>
-                  <Button type="button" title="Add Multiple Songs" className="search-button" onClick={() => { setAddMultipleSongsModalOpen(true) }}>
+                  <Button type="button" title={t("songForm.addMultiple")} className="search-button" onClick={() => { setAddMultipleSongsModalOpen(true) }}>
                     <Plus className="icon" />
                   </Button>
                   {/* <Search className="icon" onClick={() => { setSongFinderModalOpen(true) }} /> */}
@@ -328,8 +330,8 @@ export function ClientCreateSongPage({ dbSet, user, services }: ClientCreateSong
 
       {isLeaveModalOpen && (
         <ConfirmDeleteModal
-          title="Leave song set"
-          message={`Are you sure you want to leave the song set "${songSet.name}"?`}
+          title={t("songSet.leaveTitle")}
+          message={t("songSet.leaveConfirm", { name: songSet.name })}
           onConfirm={handleConfirmLeave}
           onCancel={closeLeaveModal}
         />

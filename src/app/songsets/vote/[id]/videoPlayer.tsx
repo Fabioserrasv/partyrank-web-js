@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from "next-intl";
 import { Monitor } from "lucide-react";
 
 type VideoPlayerProps = {
@@ -8,6 +9,7 @@ type VideoPlayerProps = {
 }
 
 export function VideoPlayer({ selectedSong, isTheaterMode, onToggleTheaterMode }: VideoPlayerProps) {
+  const t = useTranslations();
   return (
     <div className={`video`}>
       {selectedSong?.link ?
@@ -22,7 +24,7 @@ export function VideoPlayer({ selectedSong, isTheaterMode, onToggleTheaterMode }
             <Monitor onClick={onToggleTheaterMode} />
           </div>
         </>
-      : <div>Song Not Found</div>}
+      : <div>{t("vote.songNotFound")}</div>}
     </div>
   );
 }

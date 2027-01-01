@@ -1,9 +1,10 @@
 import { z } from 'zod';
+import { validationKey } from "@/i18n/validation";
 import { convertToEmbedLink } from '@/lib/utils';
 
 export const scoreVoteSchema = z.object({
-  score: z.string().pipe(z.coerce.number()),
-  timeStamp: z.string().pipe(z.coerce.number())
+  score: z.string().pipe(z.coerce.number(validationKey("invalidNumber"))),
+  timeStamp: z.string().pipe(z.coerce.number(validationKey("invalidNumber")))
 })
 
 export const createSongSetSchema = z.object({
@@ -30,5 +31,5 @@ export const songFinderSchema = z.object({
 })
 
 export const inviteUserSchema = z.object({
-  username: z.string().min(1)
+  username: z.string().min(1, validationKey("required"))
 })

@@ -1,0 +1,312 @@
+{
+  "common": {
+    "somethingWentWrong": "Something went wrong!",
+    "tryAgain": "Try again"
+  },
+  "nav": {
+    "toggleNavigation": "Toggle navigation",
+    "home": "Home",
+    "mySongSets": "My Song Sets",
+    "songFinder": "Song Finder",
+    "users": "Users",
+    "newSongSet": "New song set",
+    "average": "Average: {value}",
+    "profile": "Profile",
+    "changeTheme": "Change Theme",
+    "language": "Language",
+    "signOut": "Sign out"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "buttonLabel": "Notifications ({count})",
+    "loadError": "Could not load notifications.",
+    "empty": "No new notifications",
+    "invite": "<b>{host}</b> invited you to <b>{songSet}</b>",
+    "accept": "Accept",
+    "decline": "Decline",
+    "accepted": "Invite accepted successfully!",
+    "declined": "Invite declined successfully!"
+  },
+  "site": {
+    "description": "A platform for rating anime songs with your friends and, in the end, generating a ranking!"
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "signUp": "Sign up",
+    "username": "Username",
+    "password": "Password",
+    "repeatPassword": "Repeat Password",
+    "createAccount": "Create your account",
+    "haveAccount": "Already have an account? Sign in"
+  },
+  "songSets": {
+    "titlePlaceholder": "Song set title...",
+    "search": "Search",
+    "filters": "Filters",
+    "empty": "No song sets found",
+    "songCount": "{count, plural, one {# song} other {# songs}}",
+    "edit": "Edit Song Set",
+    "vote": "Vote on Song Set",
+    "join": "Join Song Set"
+  },
+  "songFinder": {
+    "title": "Song Finder",
+    "anime": "Anime",
+    "song": "Song",
+    "artist": "Artist",
+    "service": "Service",
+    "search": "Search",
+    "hint": "Search by anime, song or artist",
+    "empty": "No songs found",
+    "found": "{count, plural, one {# song found} other {# songs found}}",
+    "openVideo": "Open video",
+    "copyLink": "Copy link",
+    "noVideo": "No video",
+    "addSong": "Add song",
+    "removeFromResults": "Remove from results"
+  },
+  "users": {
+    "title": "Ranking",
+    "empty": "No users found",
+    "participations": "{count, plural, one {<b>#</b> party rank} other {<b>#</b> party ranks}}",
+    "average": "Average: <b>{value}</b>"
+  },
+  "profile": {
+    "invites": "Invites",
+    "username": "Username",
+    "animeList": "Anime List Link",
+    "update": "Update",
+    "changePassword": "Change password",
+    "currentPassword": "Current Password",
+    "newPassword": "New Password",
+    "repeatNewPassword": "Repeat New Password",
+    "choosePicture": "Choose a new picture",
+    "pictureHint": "JPG or PNG, up to 5MB",
+    "savePicture": "Save picture",
+    "pictureAlt": "Profile picture",
+    "picturePreviewAlt": "New profile picture preview"
+  },
+  "confirm": {
+    "title": "Confirm Action",
+    "yes": "Yes",
+    "no": "No",
+    "confirm": "Confirm"
+  },
+  "songSet": {
+    "createTitle": "Create new Song set",
+    "editTitle": "Edit song set",
+    "create": "Create",
+    "update": "Update",
+    "name": "Name",
+    "namePlaceholder": "All Mawaru Penguindrum songs...",
+    "anilistLink": "Anilist link",
+    "delete": "Delete Song Set",
+    "deleteConfirm": "Are you sure you want to delete this song set?",
+    "join": "Join Song Set",
+    "leave": "Leave Song Set",
+    "leaveTitle": "Leave song set",
+    "leaveConfirm": "Are you sure you want to leave the song set \"{name}\"?",
+    "chooseParticipant": "Choose a participant",
+    "tabs": {
+      "songs": "Songs",
+      "users": "Users",
+      "settings": "Settings",
+      "result": "Result"
+    }
+  },
+  "songForm": {
+    "title": "Manage song",
+    "searchOnSongFinder": "Search on Song Finder",
+    "addMultiple": "Add Multiple Songs",
+    "anime": "Anime",
+    "artist": "Artist",
+    "name": "Name",
+    "embedLink": "Embed Link",
+    "imageUrl": "Image URL",
+    "copyright": "Copyrighted on YouTube",
+    "copyrightHelp": "The video generator shortens or mutes this song",
+    "type": "Type",
+    "pickedBy": "Picked By",
+    "clear": "Clear",
+    "add": "Add",
+    "update": "Update",
+    "addAll": "Add all songs",
+    "example": "Example:",
+    "songs": "Songs",
+    "addSongs": "Add Songs"
+  },
+  "songsTab": {
+    "sortBy": "Sort By",
+    "copyright": "Copyright",
+    "deleteTitle": "Delete song",
+    "deleteConfirm": "Are you sure you want to delete the song {artist} - {name}?"
+  },
+  "usersTab": {
+    "inviteTitle": "Invite people",
+    "inviteHelp": "They accept or decline from the bell at the top of the site",
+    "username": "Username",
+    "usernamePlaceholder": "Who do you want to invite?",
+    "invite": "Invite",
+    "membersTitle": "People in this set",
+    "joined": "{count, plural, other {# joined}}",
+    "pendingCount": "{count, plural, other {# pending}}",
+    "voted": "{voted} of {total} voted",
+    "votedLabel": "Songs voted by {username}",
+    "cancelInvite": "Cancel invite",
+    "cancelInviteOf": "Cancel invite of {username}",
+    "removeUser": "Remove user",
+    "removeUserOf": "Remove {username}",
+    "removeConfirm": "Are you sure you want to remove the user {username}?",
+    "roles": {
+      "host": "Host",
+      "participant": "Participant",
+      "pending": "Invite pending"
+    }
+  },
+  "settingsTab": {
+    "title": "Settings",
+    "description": "How this song set works for everyone in it",
+    "type": "Type",
+    "typeHelp": "Public sets appear on Home and anyone can join. Private ones need an invite.",
+    "status": "Status",
+    "statusHelp": "Tells people what stage this party rank is in.",
+    "scoreSystem": "Score System",
+    "scoreSystemHelp": "How the votes become the final result.",
+    "pickSystem": "Pick System",
+    "pickSystemHelp": "Who can add songs to this set.",
+    "timeMethod": "Time Method",
+    "timeMethodHelp": "Who suggests the part of each song used in the video.",
+    "timeUser": "Time Suggested By",
+    "timeUserHelp": "The only person who fills in the time when voting.",
+    "unsaved": "You have unsaved changes",
+    "save": "Save settings"
+  },
+  "resultTab": {
+    "title": "Result",
+    "description": "Generate the file used by the Party Rank Video Generator",
+    "clipDuration": "Time per clip (seconds)",
+    "generate": "Generate JSON",
+    "json": "Party Rank JSON",
+    "jsonPlaceholder": "Generate the JSON to see it here",
+    "videoDescription": "Video Description",
+    "videoDescriptionPlaceholder": "The text for the video page appears here",
+    "copy": "Copy",
+    "download": "Download"
+  },
+  "vote": {
+    "position": "Song {position} of {total}",
+    "suggestion": "You gave this song <b>{score}</b> in {songSet}",
+    "otherPartyRank": "another party rank",
+    "suggestionUsed": "Press Vote to save",
+    "useSuggestion": "Use this score",
+    "score": "Score",
+    "time": "Time suggested",
+    "vote": "Vote",
+    "updateVote": "Update vote",
+    "yourScore": "Your score",
+    "progress": "{voted} of {total, plural, one {# song} other {# songs}} voted",
+    "progressLabel": "Songs voted",
+    "songNotFound": "Song Not Found"
+  },
+  "options": {
+    "songType": {
+      "OPENING": "Opening",
+      "ENDING": "Ending",
+      "INSERT_SONG": "Insert Song"
+    },
+    "type": {
+      "PRIVATE": "Private",
+      "PUBLIC": "Public"
+    },
+    "status": {
+      "RECRUITING": "Recruiting",
+      "ON_GOING": "On Going",
+      "PROCESSING": "Processing",
+      "FINISHED": "Finished",
+      "PAUSED": "Paused"
+    },
+    "scoreSystem": {
+      "SCORING": "Scoring (Sum of Scores)",
+      "SCORING_AVERAGE": "Scoring (Average)",
+      "RANKING": "Ranking"
+    },
+    "scoreSystemShort": {
+      "SCORING": "Scoring",
+      "SCORING_AVERAGE": "Scoring",
+      "RANKING": "Ranking"
+    },
+    "pickSystem": {
+      "HOST": "Host",
+      "PICKED_BY_PARTICIPANTS": "Picked by Participants"
+    },
+    "timeMethod": {
+      "ALL_PARTICIPANTS": "All Participants",
+      "ONE_PARTICIPANT": "One Participant",
+      "NO_ONE": "No One"
+    },
+    "sort": {
+      "inserted_desc": "Inserted (DESC)",
+      "inserted_asc": "Inserted (ASC)",
+      "ranking": "Ranking (RESULT)"
+    },
+    "selectStatus": "Select Status",
+    "selectSystemType": "Select System Type"
+  },
+  "toast": {
+    "userCreated": "User created successfully",
+    "passwordUpdated": "Password updated successfully.",
+    "wrongPassword": "Current password is incorrect.",
+    "pictureSaved": "Profile picture saved successfully!",
+    "userInfoUpdated": "User info updated successfully",
+    "usernameInUse": "Username already in use",
+    "linkCopied": "Link copied",
+    "linkCopyFailed": "Could not copy the link",
+    "notAllowed": "You don't have permission to access this song set",
+    "noSongsInSet": "You can't vote on a song set with no songs",
+    "noSongsFound": "No songs found",
+    "joinedSongSet": "Joined song set successfully!",
+    "leftSongSet": "Left song set successfully",
+    "songSetCreated": "Song set created successfully",
+    "songSetUpdated": "Song set updated successfully",
+    "songSetDeleted": "Song Set deleted successfully",
+    "songAdded": "Song added successfully",
+    "songsAdded": "Songs added successfully",
+    "songDeleted": "Song deleted successfully",
+    "songRemoved": "Song removed successfully",
+    "onlyEditPicked": "You can only edit the songs you picked",
+    "pickerNotFound": "User not found to pick the song",
+    "userAlreadyInSet": "This user is already in the song set",
+    "userInvited": "User invited successfully!",
+    "userNotInvited": "User is not accepting invitation or does not exist.",
+    "userRemoved": "User removed successfully",
+    "chooseTimeUser": "Choose who will suggest the time",
+    "settingsSaved": "Settings saved",
+    "invalidClipDuration": "The time per clip must be between 3 and 300 seconds",
+    "jsonCopied": "JSON copied",
+    "jsonCopyFailed": "Could not copy the JSON",
+    "descriptionCopied": "Description copied",
+    "descriptionCopyFailed": "Could not copy the description"
+  },
+  "exportWarnings": {
+    "noVotes": "\"{song}\" has no votes and was left out.",
+    "missingVotes": "\"{song}\" is missing votes from: {users}.",
+    "tooManyParticipants": "The video supports up to {max} participants, but this set has {count}."
+  },
+  "songList": {
+    "suggestion": "Your score in another party rank",
+    "suggestionLabel": "Not voted yet. Your score in another party rank: {score}",
+    "notVoted": "Not voted yet",
+    "yourScore": "Your score: {score}"
+  },
+  "validation": {
+    "invalid": "Invalid value",
+    "required": "Required",
+    "invalidNumber": "Enter a number",
+    "passwordMin6": "Password must be at least 6 characters",
+    "passwordMin8": "Password must be at least 8 characters",
+    "passwordsDontMatch": "Passwords don't match",
+    "imageRequired": "Image is required.",
+    "imageTooBig": "Max file size is 5MB.",
+    "imageType": "Only .jpg, .jpeg and .png files are accepted."
+  }
+}

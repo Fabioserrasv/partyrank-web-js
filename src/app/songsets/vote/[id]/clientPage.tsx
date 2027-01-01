@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
@@ -17,6 +18,7 @@ type VoteClientPageProps = {
 };
 
 export function VoteClientPage({ user, set, canSuggestTime, suggestions }: VoteClientPageProps) {
+  const t = useTranslations();
   const router = useRouter();
   const [selectedSong, setSelectedSong] = useState<Song>(set?.songs[0]);
   const [songUserData, setSongUserData] = useState<FormVote>({
@@ -49,7 +51,7 @@ export function VoteClientPage({ user, set, canSuggestTime, suggestions }: VoteC
         }
       }
     } catch (error) {
-      toast.error("Something went wrong");
+      toast.error(t("common.somethingWentWrong"));
     }
   }
 
@@ -187,10 +189,10 @@ export function VoteClientPage({ user, set, canSuggestTime, suggestions }: VoteC
   useEffect(() => {
     const hasNoSongs = !set.songs || set.songs.length === 0;
     if (hasNoSongs) {
-      toast.error("No songs found");
+      toast.error(t("toast.noSongsFound"));
       router.push("/songsets");
     }
-  }, [set.songs, router]);
+  }, [set.songs, router, t]);
 
   useEffect(() => {
     document

@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from "next-intl";
 import { useState } from 'react';
 import './confirm-delete-modal.scss';
 import Modal from '../modal';
@@ -20,6 +21,7 @@ export default function ConfirmDeleteModal({
   onCancel,
   className = 'sm'
 }: ConfirmDeleteModalProps) {
+  const t = useTranslations();
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   async function handleConfirm() {
@@ -46,7 +48,7 @@ export default function ConfirmDeleteModal({
 
         <div className='confirm-delete-buttons'>
           <Button
-            name="No"
+            name={t("confirm.no")}
             onClick={onCancel}
             className='cancel-button'
             type='button'
@@ -54,7 +56,7 @@ export default function ConfirmDeleteModal({
           />
 
           <Button
-            name="Confirm"
+            name={t("confirm.confirm")}
             onClick={handleConfirm}
             className='confirm-button'
             type='button'

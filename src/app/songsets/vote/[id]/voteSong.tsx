@@ -1,4 +1,6 @@
 'use client'
+import { useValidationMessage } from "@/i18n/validation";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/button/Button";
 import { Input } from "@/components/input"
 import { useForm } from "react-hook-form";
@@ -20,12 +22,6 @@ export type ScoreVoteForm = z.infer<typeof scoreVoteSchema>;
 type ScoreVoteFields = {
   score: string;
   timeStamp: string;
-};
-
-const songTypeLabels: Record<SongType, string> = {
-  OPENING: "Opening",
-  ENDING: "Ending",
-  INSERT_SONG: "Insert Song",
 };
 
 type VoteSongProps = {
@@ -57,6 +53,8 @@ export function VoteSong({
   onTimeStampInputChange,
   onFormSubmit
 }: VoteSongProps) {
+  const t = useTranslations();
+  const getError = useValidationMessage();
   
   const { register, handleSubmit, formState: { errors, isSubmitting }, setValue } = useForm<ScoreVoteFields, any, ScoreVoteForm>({
     resolver: zodResolver(scoreVoteSchema)
@@ -72,8 +70,8 @@ export function VoteSong({
     <div className="left">
       <div className="song-heading">
         <div className="song-meta">
-          <span className="song-type">{songTypeLabels[selectedSong.type]}</span>
-          <span>{`Song ${position} of ${totalSongs}`}</span>
+          <span className="song-type">{t(`options.songType.${selectedSong.type}`)}</span>
+          <span>{t("vote.position", { position, total: totalSongs })}</span>
         </div>
         <h1>{selectedSong.name}</h1>
         <p>{selectedSong.artist}</p>
@@ -84,22 +82,22 @@ export function VoteSong({
           <div className="score-suggestion">
             <History size={20} aria-hidden />
             <p>
-              You gave this song <strong>{suggestion.value.toFixed(2)}</strong> in {suggestion.songSetName || "another party rank"}
+              {t.rich("vote.suggestion", { score: suggestion.value.toFixed(2), songSet: suggestion.songSetName || t("vote.otherPartyRank"), b: (chunks) => <strong>{chunks}</strong> })}
             </p>
             {score === suggestion.value.toFixed(2) ? (
-              <span className="suggestion-used">Press Vote to save</span>
+              <span className="suggestion-used">{t("vote.suggestionUsed")}</span>
             ) : (
-              <button type="button" onClick={() => onUseSuggestion(suggestion)}>Use this score</button>
+              <button type="button" onClick={() => onUseSuggestion(suggestion)}>{t("vote.useSuggestion")}</button>
             )}
           </div>
         )}
         <div className={`inputsvote ${canSuggestTime ? '' : 'score-only'}`}>
           <Input
             id="score"
-            displayName='Score'
+            displayName={t("vote.score")}
             placeholder="0.00"
             inputMode="decimal"
-            errorMessage={errors.score?.message}
+            errorMessage={getError(errors.score?.message)}
             {...register('score')}
             defaultValue={score}
             value={score}
@@ -109,9 +107,9 @@ export function VoteSong({
           {canSuggestTime && (
             <Input
               id="timeStamp"
-              displayName='Time suggested'
+              displayName={t("vote.time")}
               inputMode="numeric"
-              errorMessage={errors.timeStamp?.message}
+              errorMessage={getError(errors.timeStamp?.message)}
               {...register('timeStamp')}
               defaultValue={songUserData.timeStamp}
               value={songUserData.timeStamp}
@@ -119,7 +117,7 @@ export function VoteSong({
             />
           )}
           <Button
-            name={hasVoted ? "Update vote" : "Vote"}
+            name={t(hasVoted ? "vote.updateVote" : "vote.vote")}
             type="submit"
             disabled={isSubmitting}
           />

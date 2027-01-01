@@ -1,4 +1,6 @@
 "use client";
+import { useValidationMessage } from "@/i18n/validation";
+import { useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -15,6 +17,8 @@ import { ProfilePicture } from "@/components/profile-picture";
 import { emitProfilePictureRefresh } from "@/components/profile-picture/signal";
 
 export default function ChangeProfilePictureForm({ user }: { user: User }) {
+  const t = useTranslations();
+  const getError = useValidationMessage();
   const {
     register,
     handleSubmit,
@@ -47,7 +51,7 @@ export default function ChangeProfilePictureForm({ user }: { user: User }) {
       const newImageUrl = await handleChangeProfilePictureForm(formData);
 
       if (newImageUrl) {
-        toast.success("Profile picture saved successfully!");
+        toast.success(t("toast.pictureSaved"));
 
         // Update local state immediately
         setCurrentImageUrl(newImageUrl);
@@ -67,7 +71,7 @@ export default function ChangeProfilePictureForm({ user }: { user: User }) {
         router.refresh();
       }
     } catch (error) {
-      toast.error("Something went wrong!");
+      toast.error(t("common.somethingWentWrong"));
     }
   }
 
@@ -75,7 +79,7 @@ export default function ChangeProfilePictureForm({ user }: { user: User }) {
     <>
       <div className="profilePicture">
         {selected ? (
-          <Image src={selected.previewUrl} width={160} height={160} alt="New profile picture preview" />
+          <Image src={selected.previewUrl} width={160} height={160} alt={t("profile.picturePreviewAlt")} />
         ) : (
           <ProfilePicture userId={user.id} imageUrl={currentImageUrl} width={160} height={160} />
         )}
@@ -84,16 +88,16 @@ export default function ChangeProfilePictureForm({ user }: { user: User }) {
       <form onSubmit={handleSubmit(onSubmitChangeProfilePicture)} className="formImage">
         {isSubmitting && <LoadingComponent />}
         <FileInput
-          displayName="Choose a new picture"
-          hint="JPG or PNG, up to 5MB"
+          displayName={t("profile.choosePicture")}
+          hint={t("profile.pictureHint")}
           accept=".jpg,.jpeg,.png"
           fileName={selected?.name}
           {...register("profileImage", {
             onChange: (e) => selectFile(e.target.files?.[0]),
           })}
-          errorMessage={errors.profileImage?.message}
+          errorMessage={getError(errors.profileImage?.message)}
         />
-        <Button name="Save picture" type="submit" disabled={!selected || isSubmitting} />
+        <Button name={t("profile.savePicture")} type="submit" disabled={!selected || isSubmitting} />
       </form>
     </>
   );

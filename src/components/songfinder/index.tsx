@@ -1,8 +1,10 @@
 'use client'
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Copy, Mic2, Monitor, Plus, SquareArrowOutUpRight, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { SongFinderForm } from "@/components/songfinder/songFinderForm";
+import { convertType } from "@/repositories/songfinder.utils";
 
 type SongFinderClientPageProps = {
   actions: boolean;
@@ -14,6 +16,7 @@ type SongFinderClientPageProps = {
 }
 
 export default function SongFinderComponent({ actions, addSongFromSongFinder, removeSongFromSongFinder, populateTableSongsWeb, songsFind, services }: SongFinderClientPageProps) {
+  const t = useTranslations();
   const [hasSearched, setHasSearched] = useState<boolean>(false);
 
   function onSearch(songs: SongWeb[]) {
@@ -21,12 +24,17 @@ export default function SongFinderComponent({ actions, addSongFromSongFinder, re
     populateTableSongsWeb?.(songs);
   }
 
+  // O serviço pode devolver o número junto, como "Ending 1"
+  function getTypeLabel(type: string) {
+    return [t(`options.songType.${convertType(type)}`), type.match(/\d+/)?.[0]].filter(Boolean).join(" ");
+  }
+
   async function copyLink(link: string) {
     try {
       await navigator.clipboard.writeText(link);
-      toast.success("Link copied");
+      toast.success(t("toast.linkCopied"));
     } catch (error) {
-      toast.error("Could not copy the link");
+      toast.error(t("toast.linkCopyFailed"));
     }
   }
 
@@ -39,11 +47,11 @@ export default function SongFinderComponent({ actions, addSongFromSongFinder, re
       <div className="result finder-result">
         {songsFind.length === 0 ? (
           <p className="finder-empty">
-            {hasSearched ? "No songs found" : "Search by anime, song or artist"}
+            {t(hasSearched ? "songFinder.empty" : "songFinder.hint")}
           </p>
         ) : (
           <>
-            <p className="finder-count">{songsFind.length} {songsFind.length === 1 ? "song" : "songs"} found</p>
+            <p className="finder-count">{t("songFinder.found", { count: songsFind.length })}</p>
             <ul className="finder-list">
               {songsFind.map((song, index) => {
                 const link = song.video?.link;
@@ -59,29 +67,29 @@ export default function SongFinderComponent({ actions, addSongFromSongFinder, re
                         </span>
                         <span className="finder-detail">
                           <Mic2 size={16} aria-hidden />
-                          <span>{song.type}</span>
+                          <span>{getTypeLabel(song.type)}</span>
                         </span>
                       </div>
                     </div>
                     <div className="finder-actions">
                       {link ? (
                         <>
-                          <a className="finder-action" href={link} target="_blank" rel="noreferrer" title="Open video" aria-label="Open video">
+                          <a className="finder-action" href={link} target="_blank" rel="noreferrer" title={t("songFinder.openVideo")} aria-label={t("songFinder.openVideo")}>
                             <SquareArrowOutUpRight size={20} aria-hidden />
                           </a>
-                          <button type="button" className="finder-action" title="Copy link" aria-label="Copy link" onClick={() => copyLink(link)}>
+                          <button type="button" className="finder-action" title={t("songFinder.copyLink")} aria-label={t("songFinder.copyLink")} onClick={() => copyLink(link)}>
                             <Copy size={20} aria-hidden />
                           </button>
                         </>
                       ) : (
-                        <span className="finder-no-video">No video</span>
+                        <span className="finder-no-video">{t("songFinder.noVideo")}</span>
                       )}
                       {(actions && addSongFromSongFinder && removeSongFromSongFinder) && (
                         <>
-                          <button type="button" className="finder-action add" title="Add song" aria-label="Add song" onClick={() => addSongFromSongFinder(song)}>
+                          <button type="button" className="finder-action add" title={t("songFinder.addSong")} aria-label={t("songFinder.addSong")} onClick={() => addSongFromSongFinder(song)}>
                             <Plus aria-hidden />
                           </button>
-                          <button type="button" className="finder-action remove" title="Remove from results" aria-label="Remove from results" onClick={() => removeSongFromSongFinder(song)}>
+                          <button type="button" className="finder-action remove" title={t("songFinder.removeFromResults")} aria-label={t("songFinder.removeFromResults")} onClick={() => removeSongFromSongFinder(song)}>
                             <X aria-hidden />
                           </button>
                         </>

@@ -1,4 +1,6 @@
 'use client'
+import { useValidationMessage } from "@/i18n/validation";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/button/Button";
 import { Input } from "@/components/input";
 import { useForm } from "react-hook-form";
@@ -23,6 +25,8 @@ export type ChangePasswordSchema = {
 type fields = "oldPassword" | "newPassword" | "renewPassword"
 
 export function ChangePasswordForm({ id }: ChangePasswordFormProps) {
+  const t = useTranslations();
+  const getError = useValidationMessage();
   const { register, handleSubmit, formState: { errors }, setValue } = useForm<ChangePasswordSchema>({
     resolver: zodResolver(changePasswordSchema)
   });
@@ -55,13 +59,13 @@ export function ChangePasswordForm({ id }: ChangePasswordFormProps) {
       );
 
       if (response) {
-        toast.success("Password updated successfully.")
+        toast.success(t("toast.passwordUpdated"))
         signOut();
       } else {
-        toast.error("Current password is incorrect.")
+        toast.error(t("toast.wrongPassword"))
       }
     } catch (error) {
-      toast.error("Something went wrong.")
+      toast.error(t("common.somethingWentWrong"))
     } finally {
       setIsLoadind(false);
     }
@@ -71,36 +75,36 @@ export function ChangePasswordForm({ id }: ChangePasswordFormProps) {
       {isLoading && <LoadingComponent />}
       <Input
         id="oldPassword"
-        displayName="Current Password"
+        displayName={t("profile.currentPassword")}
         placeholder="******"
         type="password"
         {...register('oldPassword')}
         value={passInputs.oldPassword}
         onChange={onInputChange}
-        errorMessage={errors.oldPassword?.message}
+        errorMessage={getError(errors.oldPassword?.message)}
       />
       <Input
         id="newPassword"
-        displayName="New Password"
+        displayName={t("profile.newPassword")}
         placeholder="******"
         {...register('newPassword')}
         type="password"
         value={passInputs.newPassword}
         onChange={onInputChange}
-        errorMessage={errors.newPassword?.message}
+        errorMessage={getError(errors.newPassword?.message)}
       />
       <Input
         id="renewPassword"
-        displayName="Repeat New Password"
+        displayName={t("profile.repeatNewPassword")}
         placeholder="******"
         type="password"
         {...register('renewPassword')}
         value={passInputs.renewPassword}
         onChange={onInputChange}
-        errorMessage={errors.renewPassword?.message}
+        errorMessage={getError(errors.renewPassword?.message)}
       />
       <Button
-        name="Update"
+        name={t("profile.update")}
         className="updatePasswordButton"
       />
     </form>

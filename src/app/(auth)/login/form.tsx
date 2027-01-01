@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { Form } from "@/components/form";
 import { Csrf } from "@/components/csrf";
@@ -15,6 +16,7 @@ type FormLoginDataProps = {
 };
 
 export function FormLogin() {
+  const t = useTranslations();
   const { register, handleSubmit } = useForm<FormLoginDataProps>();
   const { push, refresh } = useRouter();
 
@@ -30,11 +32,11 @@ export function FormLogin() {
     <Form onSubmit={handleSubmit(onSubmitLogin)}>
       <Csrf {...register("csrfToken")} />
 
-      <Input displayName="Username" {...register("username")} type="text" />
+      <Input displayName={t("auth.username")} {...register("username")} type="text" />
 
-      <Input displayName="Password" {...register("password")} type="password" />
+      <Input displayName={t("auth.password")} {...register("password")} type="password" />
 
-      <Button name="Sign in" className="buttonSignin" />
+      <Button name={t("auth.signIn")} className="buttonSignin" />
     </Form>
   );
 }

@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/button/Button";
 import Modal from "@/components/modal";
 import { Dispatch, SetStateAction, useState } from "react";
@@ -19,6 +20,7 @@ type SongFinderModalProps = {
 }
 
 export function SongFinderModal({ changeSongFinderModalOpen, addSongToSongSetState, songSet, setSongSet, services, pickedBy }: SongFinderModalProps) {
+  const t = useTranslations();
   const [isLoading, setIsLoadind] = useState<boolean>(false);
   const [songsFind, setSongsFind] = useState<SongWeb[]>([]);
 
@@ -52,10 +54,10 @@ export function SongFinderModal({ changeSongFinderModalOpen, addSongToSongSetSta
           scores: [],
           songSet: songSet
         })
-        toast.success("Song added successfully")
+        toast.success(t("toast.songAdded"))
       }
     } catch (error) {
-      toast.error("Something went wrong")
+      toast.error(t("common.somethingWentWrong"))
     } finally {
       setIsLoadind(false)
     }
@@ -74,7 +76,7 @@ export function SongFinderModal({ changeSongFinderModalOpen, addSongToSongSetSta
 
   function removeSongFromSongFinder(song: SongWeb) {
     setSongsFind(songsFind.filter(s => s !== song));
-    toast.success("Song removed successfully");
+    toast.success(t("toast.songRemoved"));
   }
 
   async function addAllSongsFindToSongSet() {
@@ -108,10 +110,10 @@ export function SongFinderModal({ changeSongFinderModalOpen, addSongToSongSetSta
       }
 
       addArrayToSongSet(songsToAddToState)
-      toast.success("Songs added successfully")
+      toast.success(t("toast.songsAdded"))
       changeSongFinderModalOpen(false)
     } catch (error) {
-      toast.error("Something went wrong")
+      toast.error(t("common.somethingWentWrong"))
     } finally {
       setIsLoadind(false)
     }
@@ -120,7 +122,7 @@ export function SongFinderModal({ changeSongFinderModalOpen, addSongToSongSetSta
 
   return (
     <Modal
-      title="Song Finder"
+      title={t("songFinder.title")}
       className="lg songFinderModal"
       closeModal={changeSongFinderModalOpen}
     >
@@ -136,7 +138,7 @@ export function SongFinderModal({ changeSongFinderModalOpen, addSongToSongSetSta
       {
         songsFind.length > 0 &&
         <Button
-          name="Add all songs"
+          name={t("songForm.addAll")}
           onClick={addAllSongsFindToSongSet}
         />
       }

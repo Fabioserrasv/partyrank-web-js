@@ -1,0 +1,70 @@
+// Mesmas medidas dos itens do menu do usuário (navDropdown.scss)
+.language-select {
+  width: 100%;
+
+  ul {
+    margin: 0;
+    padding: 0 0 0 2rem; // alinha com o texto do botão de cima
+    list-style: none;
+  }
+
+  .language-option {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    width: 100%;
+    padding: .65rem .75rem;
+    border: none;
+    border-radius: .5rem;
+    background-color: transparent;
+    font-size: 1rem;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color .2s;
+
+    span {
+      flex: 1;
+    }
+
+    svg {
+      flex-shrink: 0;
+    }
+
+    .icon {
+      width: 20px;
+      height: 20px;
+    }
+
+    .arrow {
+      transition: transform .2s;
+
+      &.open {
+        transform: rotate(180deg);
+      }
+    }
+
+    &:disabled {
+      opacity: .5;
+      cursor: wait;
+    }
+
+    &:hover,
+    &:focus-visible,
+    &[aria-current="true"] {
+      span,
+      svg,
+      svg > * {
+        color: $primaryColor;
+
+        @include dark {
+          color: $secondaryColor;
+        }
+      }
+    }
+
+    &:hover,
+    &:focus-visible {
+      background-color: rgba(107, 113, 127, .25);
+    }
+  }
+}

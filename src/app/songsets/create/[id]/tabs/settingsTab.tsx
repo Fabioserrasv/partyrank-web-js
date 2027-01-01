@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from "next-intl";
 import { Dispatch, SetStateAction } from "react";
 import { SongSetOptionsForm } from "../forms/songSetOptionsForm";
 
@@ -8,6 +9,7 @@ type SettingsTabProps = {
 }
 
 export function SettingsTab({ songSet, setSongSet }: SettingsTabProps) {
+  const t = useTranslations();
   // Quem pode sugerir o tempo: o host e quem já aceitou o convite
   const accepted = (songSet.usersOn ?? [])
     .filter(({ accepted, user }) => accepted && user.id !== songSet.user?.id)
@@ -18,8 +20,8 @@ export function SettingsTab({ songSet, setSongSet }: SettingsTabProps) {
     <div className="settingsDiv">
       <section className="set-panel">
         <div className="panel-heading">
-          <h3>Settings</h3>
-          <p>How this song set works for everyone in it</p>
+          <h3>{t("settingsTab.title")}</h3>
+          <p>{t("settingsTab.description")}</p>
         </div>
         <SongSetOptionsForm
           songSet={songSet}

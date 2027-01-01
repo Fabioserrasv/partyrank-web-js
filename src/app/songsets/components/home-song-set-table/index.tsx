@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from "next-intl";
 import './home-song-set-table.scss';
 import { useEffect, useRef, useState } from 'react';
 import { handleGetAllSongSets, handleGetHomeSongSets } from '@/handlers/songset.handlers';
@@ -8,26 +9,11 @@ import { Filter, Search } from 'lucide-react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import toast from 'react-hot-toast';
 import { Select } from '@/components/select';
+import { songSetOptions } from '@/i18n/options';
 import Container from 'react-bootstrap/Container';
 import { TablePaginatedList } from '../table-paginated-list/TablePaginatedList';
 
-const statusOptions = [
-  { value: "", display: "Select Status" },
-  { value: "RECRUITING", display: "Recruiting" },
-  { value: "ON_GOING", display: "On Going" },
-  { value: "PROCESSING", display: "Processing" },
-  { value: "FINISHED", display: "Finished" },
-  { value: "PAUSED", display: "Paused" }
-]
-
 const ITEMS_PER_PAGE = 8
-
-const systemTypeOptions = [
-  { value: "", display: "Select System Type" },
-  { value: "SCORING", display: "Scoring (Sum of Scores)" },
-  { value: "SCORING_AVERAGE", display: "Scoring (Average)" },
-  { value: "RANKING", display: "Ranking" }
-]
 
 type HomeSongSetTableProps = {
   initialSets?: SongSet[];
@@ -37,6 +23,7 @@ type HomeSongSetTableProps = {
 }
 
 export function HomeSongSetTable({ initialSets, user, pageType, initialTotalSets }: HomeSongSetTableProps) {
+  const t = useTranslations();
   const [sets, setSets] = useState<SongSet[]>(initialSets || [])
   // O que está nos campos; só vale para a lista depois de buscar
   const [filterQuery, setFilterQuery] = useState<FiltersQuerySongSet>({ name: "" })
@@ -55,14 +42,25 @@ export function HomeSongSetTable({ initialSets, user, pageType, initialTotalSets
 
     // Removendo os query params da URL
     if (error === 'not_allowed') {
-      toast.error("You don't have permission to access this song set");
+      toast.error(t("toast.notAllowed"));
       router.replace('/songsets', { scroll: false });
     }
     if (error === 'no_songs_in_set') {
-      toast.error("You can't vote on a song set with no songs");
+      toast.error(t("toast.noSongsInSet"));
       router.replace('/songsets', { scroll: false });
     }
-  }, [router, pathname, searchParams]);
+  }, [router, pathname, searchParams, t]);
+
+  // "" é a opção sem filtro
+  const statusOptions = [
+    { value: "", display: t("options.selectStatus") },
+    ...songSetOptions.status.map(({ value, label }) => ({ value, display: t(label) }))
+  ];
+
+  const systemTypeOptions = [
+    { value: "", display: t("options.selectSystemType") },
+    ...songSetOptions.scoreSystem.map(({ value, label }) => ({ value, display: t(label) }))
+  ];
 
   async function loadSets(filter: FiltersQuerySongSet, newPage: number) {
     const request = ++lastRequest.current;
@@ -88,7 +86,7 @@ export function HomeSongSetTable({ initialSets, user, pageType, initialTotalSets
       setAppliedFilter(filter);
       setPage(newPage);
     } catch (error) {
-      toast.error("Something went wrong!");
+      toast.error(t("common.somethingWentWrong"));
     }
   }
 
@@ -103,7 +101,7 @@ export function HomeSongSetTable({ initialSets, user, pageType, initialTotalSets
                 name="name"
                 className="nameFilter"
                 autoComplete="off"
-                placeholder="Song set title..."
+                placeholder={t("songSets.titlePlaceholder")}
                 value={filterQuery.name}
                 onChange={(e) => { setFilterQuery({ ...filterQuery, name: e.target.value }) }}
               />
@@ -112,7 +110,6 @@ export function HomeSongSetTable({ initialSets, user, pageType, initialTotalSets
                 name="status"
                 className="statusFilter"
                 autoComplete="off"
-                placeholder="Status..."
                 options={statusOptions}
                 value={filterQuery.status ?? ""}
                 onChange={(e) => { setFilterQuery({ ...filterQuery, status: e.target.value as SongSetStatus }) }}
@@ -122,12 +119,11 @@ export function HomeSongSetTable({ initialSets, user, pageType, initialTotalSets
                 name="systemType"
                 className="systemTypeFilter"
                 autoComplete="off"
-                placeholder="System type..."
                 options={systemTypeOptions}
                 value={filterQuery.systemType ?? ""}
                 onChange={(e) => { setFilterQuery({ ...filterQuery, systemType: e.target.value as SongSetScoreSystemType }) }}
               />
-              <Button aria-label="Search">
+              <Button aria-label={t("songSets.search")}>
                 <Search />
               </Button>
             </div>
@@ -136,7 +132,7 @@ export function HomeSongSetTable({ initialSets, user, pageType, initialTotalSets
         <button
           type="button"
           className="filter-toggle"
-          aria-label="Filters"
+          aria-label={t("songSets.filters")}
           aria-controls="song-set-filters"
           aria-expanded={openFilters}
           onClick={() => setOpenFilters(!openFilters)}

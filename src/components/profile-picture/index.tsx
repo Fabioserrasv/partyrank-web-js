@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { getUserImageUrlPath } from "@/lib/utils";
@@ -21,8 +22,9 @@ export function ProfilePicture({
   height = 0,
   style,
   className,
-  alt = "Profile Picture",
+  alt,
 }: ProfilePictureProps) {
+  const t = useTranslations();
   const [cacheBuster, setCacheBuster] = useState(0);
 
   useEffect(() => {
@@ -37,7 +39,7 @@ export function ProfilePicture({
       width={width}
       height={height}
       src={src}
-      alt={alt}
+      alt={alt ?? t("profile.pictureAlt")}
       key={cacheBuster}
       style={style}
       className={className}

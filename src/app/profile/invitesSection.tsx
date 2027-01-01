@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from "next-intl";
 import { User } from "lucide-react"
 import { Table, TableRow } from "@/components/table"
 import { ActionsInvite } from "./forms/actionsInviteForm"
@@ -10,6 +11,7 @@ type InvitesSectionProps = {
 }
 
 export function InvitesSection({ dbUser }: InvitesSectionProps) {
+  const t = useTranslations();
   const [invites, setInvites] = useState<UserOn[]>(dbUser.invites?.filter(invite => !invite.accepted) ?? []);
 
   useEffect(() => onInviteAnswered((publicId) => {
@@ -18,7 +20,7 @@ export function InvitesSection({ dbUser }: InvitesSectionProps) {
   
   return (
     <div className="songSetsInviteDiv">
-      <h2>Invites</h2>
+      <h2>{t("profile.invites")}</h2>
       <Table>
         {
           (invites.length > 0) &&

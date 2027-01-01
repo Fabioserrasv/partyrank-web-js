@@ -1,4 +1,6 @@
 'use client'
+import { useValidationMessage } from "@/i18n/validation";
+import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { useState } from "react";
 import { Button } from "@/components/button/Button";
@@ -23,6 +25,8 @@ export type ChangeUserInfoFormSchema = {
 type fields = "username" | "animelist"
 
 export function ChangeUserInfoForm({ user }: ChangeAnimeListFormProps) {
+  const t = useTranslations();
+  const getError = useValidationMessage();
   const { register, handleSubmit, formState: { errors }, setValue } = useForm<ChangeUserInfoFormSchema>({
     resolver: zodResolver(changeUserInfoSchema)
   });
@@ -52,12 +56,12 @@ export function ChangeUserInfoForm({ user }: ChangeAnimeListFormProps) {
             username: data.username
           }
         })
-        toast.success("User info updated successfully")
+        toast.success(t("toast.userInfoUpdated"))
         route.refresh()
       }
 
     } catch (error) {
-      toast.error("Username already in use")
+      toast.error(t("toast.usernameInUse"))
     } finally {
       setIsLoadind(false);
     }
@@ -76,25 +80,25 @@ export function ChangeUserInfoForm({ user }: ChangeAnimeListFormProps) {
     <form onSubmit={handleSubmit(onSubmitFormUserInfo)} className="formAnimeList">
       {isLoading && <LoadingComponent />}
       <Input
-        displayName="Username"
+        displayName={t("profile.username")}
         id="username"
         placeholder="xxSuperNarutoxx"
         {...register("username")}
         value={userInput.username}
         onChange={onInputChange}
-        errorMessage={errors.username?.message}
+        errorMessage={getError(errors.username?.message)}
       />
       <Input
-        displayName="Anime List Link"
+        displayName={t("profile.animeList")}
         id="animelist"
         placeholder="https://myanimelist.net/profile/elonmusk"
         {...register("animelist")}
         value={userInput.animelist}
         onChange={onInputChange}
-        errorMessage={errors.animelist?.message}
+        errorMessage={getError(errors.animelist?.message)}
       />
       <Button
-        name="Update"
+        name={t("profile.update")}
         className="updateAnimeListButton"
       />
     </form>

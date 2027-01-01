@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from "next-intl";
 import { ReactNode, useState } from 'react';
 import './action-modal.scss';
 import { X } from 'lucide-react';
@@ -21,11 +22,12 @@ type ActionModalProps = {
 }
 
 export default function ActionModal({ title, firstButton, secondButton, className, closeModal }: ActionModalProps) {
+  const t = useTranslations();
   const [isLoading, setIsLoadind] = useState<boolean>(false);
 
   return (
     <Modal
-      title="Confirm Action"
+      title={t("confirm.title")}
       className="sm"
       closeModal={closeModal}
       footer={false}

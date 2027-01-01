@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from "next-intl";
 import { Trash2 } from "lucide-react";
 import { InviteUserForm } from "../forms/inviteUserForm";
 import { Dispatch, SetStateAction, useState } from "react";
@@ -17,13 +18,8 @@ type Member = {
   role: "host" | "participant" | "pending";
 }
 
-const roleLabels: Record<Member["role"], string> = {
-  host: "Host",
-  participant: "Participant",
-  pending: "Invite pending"
-}
-
 export function UsersTab({ songSet, setSongSet }: UsersTabProps) {
+  const t = useTranslations();
   const [userToRemove, setUserToRemove] = useState<User | null>(null);
 
   const invites = (songSet.usersOn ?? []).filter(({ user }) => user.id !== songSet.user?.id);
@@ -53,10 +49,10 @@ export function UsersTab({ songSet, setSongSet }: UsersTabProps) {
           ...current,
           usersOn: current.usersOn?.filter(({ user }) => user.id !== userToRemove.id)
         }));
-        toast.success("User removed successfully")
+        toast.success(t("toast.userRemoved"))
       }
     } catch (error) {
-      toast.error("Something went wrong!")
+      toast.error(t("common.somethingWentWrong"))
     } finally {
       setUserToRemove(null);
     }
@@ -70,8 +66,8 @@ export function UsersTab({ songSet, setSongSet }: UsersTabProps) {
     <div className="usersDiv">
       <section className="set-panel">
         <div className="panel-heading">
-          <h3>Invite people</h3>
-          <p>They accept or decline from the bell at the top of the site</p>
+          <h3>{t("usersTab.inviteTitle")}</h3>
+          <p>{t("usersTab.inviteHelp")}</p>
         </div>
         <InviteUserForm
           songSet={songSet}
@@ -81,10 +77,10 @@ export function UsersTab({ songSet, setSongSet }: UsersTabProps) {
 
       <section className="set-panel">
         <div className="panel-heading">
-          <h3>People in this set</h3>
+          <h3>{t("usersTab.membersTitle")}</h3>
           <p>
-            {members.length - pending.length} joined
-            {pending.length > 0 && ` · ${pending.length} pending`}
+            {t("usersTab.joined", { count: members.length - pending.length })}
+            {pending.length > 0 && ` · ${t("usersTab.pendingCount", { count: pending.length })}`}
           </p>
         </div>
 
@@ -99,12 +95,12 @@ export function UsersTab({ songSet, setSongSet }: UsersTabProps) {
                   <span className="username">{user.username}</span>
                   <span className="member-id">ID {user.id}</span>
                 </div>
-                <span className={`role ${role}`}>{roleLabels[role]}</span>
+                <span className={`role ${role}`}>{t(`usersTab.roles.${role}`)}</span>
                 <div className="votes">
                   {role !== "pending" && (
                     <>
-                      <span>{votedSongs} of {totalSongs} voted</span>
-                      <progress value={votedSongs} max={totalSongs || 1} aria-label={`Songs voted by ${user.username}`} />
+                      <span>{t("usersTab.voted", { voted: votedSongs, total: totalSongs })}</span>
+                      <progress value={votedSongs} max={totalSongs || 1} aria-label={t("usersTab.votedLabel", { username: user.username })} />
                     </>
                   )}
                 </div>
@@ -112,8 +108,8 @@ export function UsersTab({ songSet, setSongSet }: UsersTabProps) {
                   <button
                     type="button"
                     className="remove-member"
-                    title={role === "pending" ? "Cancel invite" : "Remove user"}
-                    aria-label={`${role === "pending" ? "Cancel invite of" : "Remove"} ${user.username}`}
+                    title={t(role === "pending" ? "usersTab.cancelInvite" : "usersTab.removeUser")}
+                    aria-label={t(role === "pending" ? "usersTab.cancelInviteOf" : "usersTab.removeUserOf", { username: user.username })}
                     onClick={() => setUserToRemove(user)}
                   >
                     <Trash2 size={20} aria-hidden />
@@ -127,8 +123,8 @@ export function UsersTab({ songSet, setSongSet }: UsersTabProps) {
 
       {userToRemove && (
         <ConfirmDeleteModal
-          title="Remove user"
-          message={`Are you sure you want to remove the user ${userToRemove.username}?`}
+          title={t("usersTab.removeUser")}
+          message={t("usersTab.removeConfirm", { username: userToRemove.username })}
           onConfirm={onConfirmRemove}
           onCancel={() => setUserToRemove(null)}
         />

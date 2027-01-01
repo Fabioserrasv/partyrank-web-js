@@ -90,10 +90,16 @@ type VideoExportSong = {
   }>;
 }
 
+// O texto de cada aviso fica nas traduções
+type VideoExportWarning =
+  | { type: "noVotes"; song: string }
+  | { type: "missingVotes"; song: string; users: string[] }
+  | { type: "tooManyParticipants"; max: number; count: number }
+
 type VideoExportResult = {
   data: VideoExport;
   description: string;
-  warnings: string[];
+  warnings: VideoExportWarning[];
 }
 
 type FiltersQuerySongSet = BaseFilters & {
