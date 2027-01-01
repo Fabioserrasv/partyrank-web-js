@@ -62,8 +62,8 @@
             display: flex;
             flex-direction: column;
             height: calc(
-                93vh - 16px
-            ); // Account for 7vh topbar, 93vh main, minus 16px padding
+                93vh - 16px - #{$footerHeight}
+            ); // Account for 7vh topbar, 93vh main, minus 16px padding and the footer
             overflow: hidden;
 
             .list {

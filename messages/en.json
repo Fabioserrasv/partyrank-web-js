@@ -33,9 +33,7 @@
   "footer": {
     "madeBy": "Made by <author></author>",
     "repository": "Source code on GitHub",
-    "license": "MIT License",
-    "copyright": "© 2023 Serra",
-    "disclaimer": "Songs, anime, images and videos belong to their respective owners."
+    "license": "MIT License"
   },
   "auth": {
     "signIn": "Sign in",

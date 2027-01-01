@@ -1,50 +1,27 @@
+// Uma linha discreta, sempre visível na parte de baixo da tela
 .site-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 11; // acima do conteúdo das páginas e abaixo do menu e dos modais
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: .35rem;
-  padding: 1rem;
-  border-top: 1px solid rgba(128, 128, 128, .3);
-  text-align: center;
-  background-color: $lightSecondBackground;
+  justify-content: center;
+  gap: 1rem;
+  height: $footerHeight;
+  font-size: .7rem;
+  white-space: nowrap;
+  background-color: $lightBackground;
 
   @include dark {
-    background-color: $darkSecondBackground;
+    background-color: $darkBackground;
   }
 
-  .footer-main {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: .35rem 1.5rem;
-  }
-
-  // O reset global define a cor de cada elemento, então texto e ícone precisam receber juntos
   a {
-    display: inline-flex;
-    align-items: center;
-    gap: .35rem;
     text-decoration: none;
-
-    &,
-    svg,
-    svg > * {
-      color: $primaryColor;
-
-      @include dark {
-        color: $secondaryColor;
-      }
-    }
 
     &:hover,
     &:focus-visible {
       text-decoration: underline;
     }
-  }
-
-  small {
-    font-size: .8rem;
-    opacity: .8;
   }
 }

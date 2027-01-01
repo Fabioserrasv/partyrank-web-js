@@ -66,12 +66,12 @@
       padding: 1rem;
     }
 
-    // Fica sempre inteiro na tela, mesmo rolando a lista (a barra do topo ocupa 7vh)
+    // Fica sempre inteiro na tela, mesmo rolando a lista (a barra do topo ocupa 7vh, e o rodapé fica embaixo)
     @include sidebar {
       position: sticky;
       top: 1rem;
       z-index: 2;
-      max-height: calc(93vh - 2rem);
+      max-height: calc(93vh - 2rem - #{$footerHeight});
       overflow-y: auto;
     }
 
@@ -729,9 +729,9 @@
     gap: 1rem;
     min-width: 0;
 
-    // Ocupa só a altura visível, e quem rola são os textos (a barra do topo ocupa 7vh)
+    // Ocupa só a altura visível, e quem rola são os textos (a barra do topo ocupa 7vh, e o rodapé fica embaixo)
     @include sidebar {
-      height: calc(93vh - 2rem);
+      height: calc(93vh - 2rem - #{$footerHeight});
       min-height: 380px;
     }
 

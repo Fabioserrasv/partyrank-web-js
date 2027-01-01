@@ -1,7 +1,7 @@
 // Mesma organização do modal do Song Finder: um painel com a busca em cima e só os resultados rolando
 .songFinderPage {
   width: min(100%, 1320px);
-  height: 93vh; // fixa, para só os resultados rolarem
+  height: calc(93vh - #{$footerHeight}); // fixa, para só os resultados rolarem
   margin: 0 auto;
   padding: 1rem;
 
