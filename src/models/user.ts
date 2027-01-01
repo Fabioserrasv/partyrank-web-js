@@ -28,7 +28,6 @@ type User = {
   average?: number;
   admin?: boolean;
   imageUrl?: string;
-  isPlaceholder?: boolean;
   invites?: UserOn[];
   scores?: Score[];
   createdAt?: Date;
@@ -37,6 +36,16 @@ type User = {
 
 type FiltersQueryUser = BaseFilters & {
   username?: string;
+}
+
+// O que a tela de Users mostra de cada pessoa
+type UserRanking = {
+  id: number;
+  username: string;
+  imageUrl?: string | null;
+  average: number;
+  // Party ranks em que votou ou aceitou participar
+  participations: number;
 }
 
 type ResultUsers = {

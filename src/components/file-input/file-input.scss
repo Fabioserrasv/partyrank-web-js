@@ -1,0 +1,86 @@
+.fileInput {
+  width: 100%;
+
+  .fileInputBox {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .75rem 1rem;
+    border: 1px dashed rgba(128, 128, 128, .7);
+    border-radius: .5rem;
+    background-color: $lightBackground;
+    transition: border-color .2s;
+
+    @include dark {
+      background-color: $darkBackground;
+    }
+
+    &:hover,
+    &:focus-within {
+      border-color: $primaryColor;
+
+      @include dark {
+        border-color: $secondaryColor;
+      }
+    }
+
+    &:focus-within {
+      outline: 2px solid $primaryColor;
+      outline-offset: 2px;
+
+      @include dark {
+        outline-color: $secondaryColor;
+      }
+    }
+
+    &.hasError {
+      border-color: $redButton;
+    }
+
+    input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+
+      &::file-selector-button {
+        cursor: pointer;
+      }
+    }
+  }
+
+  .fileInputIcon {
+    flex-shrink: 0;
+  }
+
+  .fileInputText {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .fileInputName {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fileInputHint {
+    font-size: .8rem;
+    opacity: .75;
+  }
+
+  .fileInputError {
+    display: block;
+    margin-top: .35rem;
+    font-size: .85rem;
+    color: $redButton;
+
+    @include dark {
+      color: #ff7b72;
+    }
+  }
+}

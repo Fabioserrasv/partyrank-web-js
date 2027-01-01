@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { readFile } from 'fs/promises';
-import { join } from 'path';
+import { join, sep } from 'path';
 
 export async function GET(
   request: NextRequest,
@@ -11,7 +11,13 @@ export async function GET(
     const filename = path.join('/');
 
     // Construir o caminho do arquivo
-    const filePath = join(process.cwd(), 'public', 'user_images', filename);
+    const imagesDir = join(process.cwd(), 'public', 'user_images');
+    const filePath = join(imagesDir, filename);
+
+    // A rota é pública: um "../" no caminho não pode alcançar outros arquivos do servidor
+    if (!filePath.startsWith(imagesDir + sep)) {
+      return new NextResponse('Imagem não encontrada', { status: 404 });
+    }
 
     // Ler o arquivo
     const fileBuffer = await readFile(filePath);

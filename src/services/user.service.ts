@@ -3,7 +3,7 @@ import { prisma } from '../lib/prisma';
 import { compareSync, hashSync } from "bcrypt-ts";
 import { getServerSession } from 'next-auth';
 import { options } from '@/app/api/auth/[...nextauth]/options';
-import { convertDbUserToModel } from '@/repositories/user.repository';
+import { convertDbUserToModel, convertDbUserToRanking } from '@/repositories/user.repository';
 import { Prisma } from '@prisma/client';
 
 
@@ -124,6 +124,39 @@ export class UserService {
     }
   }
 
+  // Quem participou de mais party ranks vem primeiro; no empate, ordem alfabética
+  async getRanking(): Promise<UserRanking[]> {
+    const users = await prisma.user.findMany({
+      where: { deletedAt: null },
+      select: {
+        id: true,
+        username: true,
+        imageUrl: true,
+        scores: {
+          select: {
+            value: true,
+            deletedAt: true,
+            song: {
+              select: {
+                songSetId: true,
+                deletedAt: true,
+                songSet: { select: { deletedAt: true } }
+              }
+            }
+          }
+        },
+        SongSetsOn: {
+          where: { accepted: true, songSet: { deletedAt: null } },
+          select: { songSetId: true }
+        }
+      }
+    });
+
+    return users
+      .map(convertDbUserToRanking)
+      .sort((a, b) => b.participations - a.participations || a.username.localeCompare(b.username));
+  }
+
   async getUser(id: number): Promise<User> {
     try {
       const user = await prisma.user.findUnique({
@@ -133,11 +166,13 @@ export class UserService {
         },
         include:{
           SongSetsOn: {
+            where: { songSet: { deletedAt: null } },
             select: {
               accepted: true,
               songSet: {
                 select: {
                   id: true,
+                  publicId: true,
                   name: true,
                   user: {
                     select: {

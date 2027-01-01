@@ -1,47 +1,45 @@
+// Mesma organização do modal do Song Finder: um painel com a busca em cima e só os resultados rolando
 .songFinderPage {
-  width: 100%;
+  width: min(100%, 1320px);
   height: 100%;
+  margin: 0 auto;
   padding: 1rem;
 
-  .inputsSongFinder {
+  .finder-panel {
     display: flex;
-    width: 100%;
-    justify-content: space-evenly;
-    align-items: flex-end;
-    margin-bottom: 20px;
-    
-    button {
-      width: 15%;
-      margin-left: auto;
-      margin-bottom: 5px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      // .iconSearch{
+    flex-direction: column;
+    height: 100%;
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, .25);
+    background-color: $lightSecondBackground;
 
-      // }
+    @include dark {
+      background-color: $darkSecondBackground;
     }
 
-    .inputGroup {
-      width: 100%;
-
-      margin-right: 20px;
-
-      &:last-child {
-        width: 50%;
-        margin-right: unset;
-      }
-
-      input {
-        width: 100%;
-      }
+    h3 {
+      margin-bottom: 1rem;
     }
   }
 
-  // .table{
-  //   width: 100%;
+  .finder-result {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
 
-  //   max-height: 800px;
-  //   overflow: auto;
-  // }
+  // Em telas pequenas a busca ocupa quase tudo, então a página inteira rola
+  @include mobile {
+    height: auto;
+
+    .finder-panel {
+      height: auto;
+      padding: 1rem;
+    }
+
+    .finder-result {
+      overflow-y: visible;
+    }
+  }
 }

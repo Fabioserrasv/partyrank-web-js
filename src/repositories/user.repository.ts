@@ -41,7 +41,34 @@ export function convertDbUserToModel(dbUser: any): User {
   }
 }
 
-function calculateAverage(scores: Score[]): number {
+type DbUserRanking = {
+  id: number;
+  username: string;
+  imageUrl: string | null;
+  scores: { value: number, deletedAt: Date | null, song: { songSetId: number, deletedAt: Date | null, songSet: { deletedAt: Date | null } } }[];
+  SongSetsOn: { songSetId: number }[];
+}
+
+/*
+  Conta cada party rank uma vez só, tenha a pessoa votado, aceitado o convite ou os dois.
+  O dono do set entra na conta quando vota.
+*/
+export function convertDbUserToRanking(dbUser: DbUserRanking): UserRanking {
+  const voted = dbUser.scores
+    .filter(({ deletedAt, song }) => !deletedAt && !song.deletedAt && !song.songSet.deletedAt)
+    .map(({ song }) => song.songSetId);
+  const joined = dbUser.SongSetsOn.map(({ songSetId }) => songSetId);
+
+  return {
+    id: dbUser.id,
+    username: dbUser.username,
+    imageUrl: dbUser.imageUrl,
+    average: calculateAverage(dbUser.scores),
+    participations: new Set([...voted, ...joined]).size
+  }
+}
+
+function calculateAverage(scores: { value: number }[]): number {
   if(scores == null || scores == undefined || scores.length === 0) return 0;
   const avg = scores.map(score => score.value).reduce((acc: number, score: number) => acc + score, 0) / scores.length;
   if(isNaN(avg)) return 0;

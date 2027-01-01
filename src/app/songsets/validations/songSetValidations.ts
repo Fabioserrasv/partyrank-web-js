@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { convertToEmbedLink } from '@/lib/utils';
 
 export const scoreVoteSchema = z.object({
   score: z.string().pipe(z.coerce.number()),
@@ -14,9 +15,10 @@ export const addSongSchema = z.object({
   anime: z.string().min(1, "*"),
   artist: z.string().min(1, "*"),
   name: z.string().min(1, "*"),
-  link: z.string().min(1, "*"),
+  link: z.string().min(1, "*").transform(convertToEmbedLink),
   imageUrl: z.nullable(z.string()).optional(),
   type: z.string().min(1, "*"),
+  copyright: z.boolean().optional(),
   pickedById: z.coerce.string().optional()
 })
 
@@ -29,11 +31,4 @@ export const songFinderSchema = z.object({
 
 export const inviteUserSchema = z.object({
   username: z.string().min(1)
-})
-
-export const songSetUpdateSchema = z.object({
-  status: z.string().optional(),
-  type: z.string().optional(),
-  scoreSystem: z.string().optional(),
-  pickSystem: z.string().optional(),
 })

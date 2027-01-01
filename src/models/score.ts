@@ -15,6 +15,12 @@ type Score = {
   valid: number;
 }
 
+// Última nota que o usuário deu para a mesma música em outro party rank
+type ScoreSuggestion = {
+  value: number;
+  songSetName: string;
+}
+
 type FiltersQueryScore = BaseFilters & {
   songId?: number;
   userId?: number;

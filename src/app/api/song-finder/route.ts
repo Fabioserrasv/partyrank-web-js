@@ -4,10 +4,10 @@ import { searchSongFinder } from '@/actions/songfinder.actions';
 export async function GET(req: Request, res: Response) {
   try {
     const query = (new URL(req.url)).searchParams.get('q') || '';
-    const songSetId = Number((new URL(req.url)).searchParams.get('id')) || 0;
+    const songSetPublicId = (new URL(req.url)).searchParams.get('id') || '';
     const serviceName = (new URL(req.url)).searchParams.get('service')  || '';
 
-    const songs = await searchSongFinder({query, songSetId, serviceName});
+    const songs = await searchSongFinder({query, songSetPublicId, serviceName});
 
     return NextResponse.json(songs);
   } catch (error) {

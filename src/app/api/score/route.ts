@@ -1,12 +1,13 @@
 import { Prisma } from '@prisma/client';
 import { NextResponse } from "next/server";
+import { errorResponse } from '@/lib/permissions';
 import { createScore } from '@/actions/score.actions';
 
 export async function POST(req: Request, res: Response) {
   const score: ScorePost = await req.json();
   
   try {
-    const newScore = createScore(score);
+    const newScore = await createScore(score);
 
     return NextResponse.json({
       score: newScore
@@ -19,5 +20,7 @@ export async function POST(req: Request, res: Response) {
         })
       }
     }
+
+    return errorResponse(error);
   }
 }

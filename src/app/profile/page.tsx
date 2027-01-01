@@ -2,13 +2,12 @@ import "./profile.scss";
 import { getServerSession } from "next-auth";
 import { ChangeUserInfoForm } from "./forms/changeUserInfoForm";
 import { options } from "../api/auth/[...nextauth]/options";
-import { ChangePasswordForm } from "./forms/changePasswordForm";
+import { ChangePasswordModal } from "./forms/changePasswordModal";
 import {
   handleGetUser,
   handleUpdatePasswordForm,
   handleUpdateUserInfoForm,
 } from "@/handlers/user.handlers";
-import { handleAnswerInvite } from "@/handlers/songset.handlers";
 import { InvitesSection } from "./invitesSection";
 import { getUserImageUrlPath } from "@/lib/utils";
 import ChangeProfilePictureForm from "./forms/changeProfilePictureForm";
@@ -29,7 +28,9 @@ export default async function Profile() {
 
         <ChangeUserInfoForm user={dbUser} />
 
-        <ChangePasswordForm id={dbUser.id} />
+        <div className="passwordSection">
+          <ChangePasswordModal id={dbUser.id} />
+        </div>
       </div>
       <InvitesSection dbUser={dbUser} />
     </div>

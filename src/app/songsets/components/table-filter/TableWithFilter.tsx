@@ -17,7 +17,7 @@ export function TableWithFilter({ initialSets, user, pageType }: TableWithFilter
   const [filterQuery, setFilterQuery] = useState<FiltersQuerySongSet>({})
 
   async function onSubmitFilter() {
-    const filteredSets = await handleGetAllSongSets(filterQuery, user?.id);
+    const filteredSets = await handleGetAllSongSets(filterQuery);
     setSets(filteredSets.sets || [])
   }
 

@@ -1,15 +1,14 @@
 import { NextResponse } from 'next/server';
+import { errorResponse, getSetId } from '@/lib/permissions';
 import { Prisma } from '@prisma/client';
 import { deleteSongSet, getSongSet, updateSongSet } from '@/actions/songset.actions';
 
 export async function GET(req: Request) {
   const url = new URL(req.url)
-  const id = Number(url.pathname.slice(url.pathname.lastIndexOf('/') + 1));
-  let generateJsonParam = (new URL(req.url)).searchParams.get('generate-json');
-  let generateJson = generateJsonParam != null && generateJsonParam == '1'? true : false;
-  
+  const publicId = url.pathname.slice(url.pathname.lastIndexOf('/') + 1);
+
   try {
-    const sets = await getSongSet(id, generateJson);
+    const sets = await getSongSet(await getSetId(publicId));
     
     return NextResponse.json(sets)
   } catch (error) {
@@ -21,10 +20,10 @@ export async function GET(req: Request) {
 
 export async function PUT(req: Request, res: Response) {
   const set: SongSetPostData = await req.json();
-  const id = Number(req.url.slice(req.url.lastIndexOf('/') + 1));
+  const publicId = req.url.slice(req.url.lastIndexOf('/') + 1);
 
   try {
-    const newSet = await updateSongSet(set, id);
+    const newSet = await updateSongSet(set, await getSetId(publicId));
 
     return NextResponse.json({
       user: newSet
@@ -37,19 +36,19 @@ export async function PUT(req: Request, res: Response) {
         })
       }
     }
+
+    return errorResponse(error);
   }
 }
 
 export async function DELETE(req: Request) {
-  const id = Number(req.url.slice(req.url.lastIndexOf('/') + 1));
+  const publicId = req.url.slice(req.url.lastIndexOf('/') + 1);
 
   try {
-    await deleteSongSet(id);
+    await deleteSongSet(await getSetId(publicId));
 
     return NextResponse.json({})
   } catch (error) {
-    return NextResponse.json({
-      message: "Something went wrong"
-    }, {"status": 500})
+    return errorResponse(error);
   }
 }

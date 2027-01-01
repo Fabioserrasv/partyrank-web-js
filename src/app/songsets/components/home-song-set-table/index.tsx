@@ -1,20 +1,15 @@
 'use client';
 import './home-song-set-table.scss';
-import { useEffect, useState } from 'react';
-import { handleGetAllSongSets, handleGetHomeSongSets, handleJoinPublicSongSet } from '@/handlers/songset.handlers';
+import { useEffect, useRef, useState } from 'react';
+import { handleGetAllSongSets, handleGetHomeSongSets } from '@/handlers/songset.handlers';
 import { Input } from '@/components/input';
 import { Button } from '@/components/button/Button';
 import { Filter, Search } from 'lucide-react';
-import { TablePaginated } from '../table-paginated/TablePaginated';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import toast from 'react-hot-toast';
 import { Select } from '@/components/select';
 import Container from 'react-bootstrap/Container';
-import Row from 'react-bootstrap/Row';
-import Col from 'react-bootstrap/Col';
-import Collapse from 'react-bootstrap/Collapse';
 import { TablePaginatedList } from '../table-paginated-list/TablePaginatedList';
-import { generatePlaceholderSets } from '@/lib/utils';
 
 const statusOptions = [
   { value: "", display: "Select Status" },
@@ -25,7 +20,10 @@ const statusOptions = [
   { value: "PAUSED", display: "Paused" }
 ]
 
+const ITEMS_PER_PAGE = 8
+
 const systemTypeOptions = [
+  { value: "", display: "Select System Type" },
   { value: "SCORING", display: "Scoring (Sum of Scores)" },
   { value: "SCORING_AVERAGE", display: "Scoring (Average)" },
   { value: "RANKING", display: "Ranking" }
@@ -40,11 +38,11 @@ type HomeSongSetTableProps = {
 
 export function HomeSongSetTable({ initialSets, user, pageType, initialTotalSets }: HomeSongSetTableProps) {
   const [sets, setSets] = useState<SongSet[]>(initialSets || [])
-  const [filterQuery, setFilterQuery] = useState<FiltersQuerySongSet>({
-    name: "",
-    offset: 0,
-    limit: 8
-  })
+  // O que está nos campos; só vale para a lista depois de buscar
+  const [filterQuery, setFilterQuery] = useState<FiltersQuerySongSet>({ name: "" })
+  const [appliedFilter, setAppliedFilter] = useState<FiltersQuerySongSet>({ name: "" })
+  const [page, setPage] = useState(0);
+  const lastRequest = useRef(0);
   const [openFilters, setOpenFilters] = useState(false);
   const [totalSets, setTotalSets] = useState(initialTotalSets || 0);
 
@@ -57,7 +55,7 @@ export function HomeSongSetTable({ initialSets, user, pageType, initialTotalSets
 
     // Removendo os query params da URL
     if (error === 'not_allowed') {
-      toast.error("You don't have permission to vote on this songset");
+      toast.error("You don't have permission to access this song set");
       router.replace('/songsets', { scroll: false });
     }
     if (error === 'no_songs_in_set') {
@@ -66,102 +64,94 @@ export function HomeSongSetTable({ initialSets, user, pageType, initialTotalSets
     }
   }, [router, pathname, searchParams]);
 
-  async function onSubmitFilter() {
-    let filteredSets
-    let count
-    let dbSongSets: ResultSongSets;
-    if (pageType == 'home') {
-      dbSongSets = await handleGetHomeSongSets(filterQuery, user.id);
-    } else {
-      dbSongSets = await handleGetAllSongSets(filterQuery, user.id);
+  async function loadSets(filter: FiltersQuerySongSet, newPage: number) {
+    const request = ++lastRequest.current;
+
+    try {
+      const query: FiltersQuerySongSet = {
+        name: filter.name,
+        // "" é a opção sem filtro e não existe no enum do banco
+        status: filter.status || undefined,
+        systemType: filter.systemType || undefined,
+        offset: newPage * ITEMS_PER_PAGE,
+        limit: ITEMS_PER_PAGE
+      };
+      const result = pageType == 'home'
+        ? await handleGetHomeSongSets(query)
+        : await handleGetAllSongSets(query);
+
+      // Ignora a resposta se outra busca começou depois
+      if (request !== lastRequest.current) return;
+
+      setSets(result.sets || []);
+      setTotalSets(result.count || 0);
+      setAppliedFilter(filter);
+      setPage(newPage);
+    } catch (error) {
+      toast.error("Something went wrong!");
     }
-    count = dbSongSets.count || 0;
-    filteredSets = dbSongSets.sets;
-
-    setSets(filteredSets || [])
-    setTotalSets(count)
-  }
-
-  useEffect(() => {
-    generatePlaceholderSets(sets || [], 8)
-  }, [sets])
-
-  function onChangeFilter(filterQuery: FiltersQuerySongSet) {
-    setFilterQuery(filterQuery)
-    // onSubmitFilter()
   }
 
   return (
     <Container className="main-table">
-      <div className='d-flex align-items-center p-2'>
-        <div className='d-flex w-100 div-filters-home' style={{ minHeight: '40px' }}>
-          <Collapse className='collapse-filters' in={openFilters} dimension="width">
-            <form action={onSubmitFilter}>
-              <Row className="filters">
-                <Col xs={12} md={3}>
-                  <Input
-                    displayName=""
-                    name="name"
-                    className="nameFilter"
-                    autoComplete="off"
-                    placeholder="Song set title..."
-                    value={filterQuery.name}
-                    onChange={(e) => { setFilterQuery({ ...filterQuery, name: e.target.value }) }}
-                  />
-                </Col>
-                <Col xs={12} md={3}>
-                  <Select
-                    displayName=""
-                    name="status"
-                    className="statusFilter"
-                    autoComplete="off"
-                    placeholder="Status..."
-                    options={statusOptions}
-                    value={filterQuery.status}
-                    onChange={(e) => { setFilterQuery({ ...filterQuery, status: e.target.value as SongSetStatus }) }}
-                  />
-                </Col>
-                <Col xs={12} md={3}>
-                  <Select
-                    displayName=""
-                    name="systemType"
-                    className="systemTypeFilter"
-                    autoComplete="off"
-                    placeholder="System type..."
-                    options={systemTypeOptions}
-                    value={filterQuery.systemType}
-                    onChange={(e) => { setFilterQuery({ ...filterQuery, systemType: e.target.value as SongSetScoreSystemType }) }}
-                  />
-                </Col>
-                <Col xs={12} md={1} className="center-div-flex mt-1">
-                  <Button>
-                    <Search />
-                  </Button>
-                </Col>
-
-
-                {/* <Link href={`/songsets/create/0`}>
-          </Link> */}
-              </Row>
-            </form>
-          </Collapse>
+      <div className="filters-bar">
+        <div id="song-set-filters" className={`filters-panel ${openFilters ? 'open' : ''}`}>
+          <form onSubmit={(e) => { e.preventDefault(); loadSets(filterQuery, 0) }}>
+            <div className="filters">
+              <Input
+                displayName=""
+                name="name"
+                className="nameFilter"
+                autoComplete="off"
+                placeholder="Song set title..."
+                value={filterQuery.name}
+                onChange={(e) => { setFilterQuery({ ...filterQuery, name: e.target.value }) }}
+              />
+              <Select
+                displayName=""
+                name="status"
+                className="statusFilter"
+                autoComplete="off"
+                placeholder="Status..."
+                options={statusOptions}
+                value={filterQuery.status ?? ""}
+                onChange={(e) => { setFilterQuery({ ...filterQuery, status: e.target.value as SongSetStatus }) }}
+              />
+              <Select
+                displayName=""
+                name="systemType"
+                className="systemTypeFilter"
+                autoComplete="off"
+                placeholder="System type..."
+                options={systemTypeOptions}
+                value={filterQuery.systemType ?? ""}
+                onChange={(e) => { setFilterQuery({ ...filterQuery, systemType: e.target.value as SongSetScoreSystemType }) }}
+              />
+              <Button aria-label="Search">
+                <Search />
+              </Button>
+            </div>
+          </form>
         </div>
-        <Filter
-          onClick={() => setOpenFilters(!openFilters)}
-          aria-controls="example-collapse-text"
+        <button
+          type="button"
+          className="filter-toggle"
+          aria-label="Filters"
+          aria-controls="song-set-filters"
           aria-expanded={openFilters}
-          className='pointer margin-filter'
-          size={30}
-        />
+          onClick={() => setOpenFilters(!openFilters)}
+        >
+          <Filter size={28} />
+        </button>
       </div>
       <TablePaginatedList
         sets={sets}
-        initialTotalSets={totalSets}
-        itemsPerPage={8}
+        totalSets={totalSets}
+        itemsPerPage={ITEMS_PER_PAGE}
+        page={page}
         user={user}
         pageType={pageType}
-        initialFilterQuery={filterQuery}
-        onChangeFilter={onChangeFilter}
+        onChangePage={(newPage) => loadSets(appliedFilter, newPage)}
       />
     </Container>
   )

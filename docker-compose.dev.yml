@@ -22,6 +22,7 @@ x-app: &app
     AMQ_FILE_URL: https://naedist.animemusicquiz.com
     NEXT_TELEMETRY_DISABLED: "1"
     WATCH_POLL_INTERVAL_MS: "1000"
+    WATCHPACK_POLLING: "1000" # detecta rotas novas e mudanças no next.config
 
 services:
   # O usuário partyrank_user é criado pela própria imagem com MYSQL_USER/MYSQL_PASSWORD.

@@ -10,8 +10,6 @@ import { AddSongFormSchema, initialSongValue } from "../clientPage";
 import toast from "react-hot-toast";
 import { LoadingComponent } from "@/components/loading-component";
 import { handleAddSongFormSubmit } from "@/handlers/song.handlers";
-import Row from "react-bootstrap/Row";
-import Col from "react-bootstrap/Col";
 import { z } from "zod";
 
 type AddSongFormProps = {
@@ -32,7 +30,12 @@ export function AddSongForm({ updateSongState, song, addSongToSongSetState, song
     resolver: zodResolver(addSongSchema)
   });
   const [isLoading, setIsLoadind] = useState<boolean>(false);
-  const [usersOn, setUsersOn] = useState<UserOn[]>([]);
+
+  // O dono escolhe entre ele e os participantes; um participante só indica em nome próprio
+  const participants = (songSet.usersOn ?? []).map(userOn => userOn.user).filter(({ id }) => id !== songSet.user?.id);
+  const pickers = isSetCreator
+    ? [...participants, ...(songSet.user ? [songSet.user] : [])]
+    : participants.filter(({ id }) => id === user.id);
 
   function onAddSongInputChange(e: React.ChangeEvent<HTMLInputElement>) {
     const key: fields = e.target.name as fields
@@ -51,17 +54,18 @@ export function AddSongForm({ updateSongState, song, addSongToSongSetState, song
         ...song,
         ...data,
         imageUrl: data.imageUrl ?? undefined,
-        pickedById: data.pickedById ? Number(data.pickedById) : undefined,
+        // O participante só indica em nome próprio
+        pickedById: isSetCreator ? (data.pickedById ? Number(data.pickedById) : undefined) : user.id,
         type: data.type as SongType,
         id: song.id
       }
 
       console.log(payload)
       if (payload.pickedById) {
-        payload.pickedBy = songSet.usersOn?.find(user => user.user.id === Number(payload.pickedById))?.user
+        payload.pickedBy = pickers.find(({ id }) => id === payload.pickedById)
       }
 
-      const id = await handleAddSongFormSubmit(payload, songSet.id)
+      const id = await handleAddSongFormSubmit(payload, songSet.publicId)
       if (id) {
         addSongToSongSetState({
           id: Number(id),
@@ -71,6 +75,7 @@ export function AddSongForm({ updateSongState, song, addSongToSongSetState, song
           name: payload.name,
           imageUrl: payload.imageUrl,
           type: payload.type,
+          copyright: payload.copyright,
           pickedBy: payload.pickedBy,
           scores: [],
           songSet: songSet
@@ -97,28 +102,8 @@ export function AddSongForm({ updateSongState, song, addSongToSongSetState, song
     setValue("link", song.link)
     setValue("type", song.type)
     setValue("imageUrl", song.imageUrl)
+    setValue("copyright", song.copyright ?? false)
     setValue("pickedById", song.pickedById ? String(song.pickedById) : undefined)
-
-    if (songSet.pickSystem == 'PICKED_BY_PARTICIPANTS') {
-      if (!isSetCreator) {
-        console.log(songSet.usersOn)
-        setUsersOn(songSet.usersOn?.filter(userOn => userOn.user.id == user.id) || [])
-      } else {
-        const uOn = songSet.usersOn;
-        
-        if(uOn?.find(userOn => userOn.user.id == songSet.user!.id)) {
-          return;
-        }
-        
-        uOn?.push({
-          songSet: songSet,
-          user: songSet.user!,
-          accepted: true,
-          imageUrl: songSet.user!.imageUrl
-        })
-        setUsersOn(uOn || [])
-      }
-    }
   }, [song, setValue])
 
   return (
@@ -154,68 +139,69 @@ export function AddSongForm({ updateSongState, song, addSongToSongSetState, song
         value={song.name}
         onChange={onAddSongInputChange}
       />
-      <Row>
-        <Col md={6}>
-          <Input
-            required={true}
-            displayName="Embed Link"
-            placeholder="https://drive.goog..."
-            errorMessage={errors.link?.message}
-            {...register("link")}
-            defaultValue={song.link}
-            value={song.link}
-            onChange={onAddSongInputChange}
-          /></Col>
-        <Col md={6}>
-          <Input
-            required={false}
-            displayName="Image URL"
-            placeholder="https://example.com/image.jpg"
-            errorMessage={errors.imageUrl?.message}
-            {...register("imageUrl")}
-            defaultValue={song.imageUrl}
-            value={song.imageUrl}
-            onChange={onAddSongInputChange}
-          /></Col>
-      </Row>
-      <Row className="d-flex row-type-user">
-        <Col md={(songSet.pickSystem === "PICKED_BY_PARTICIPANTS" ? 6 : 12)}>
-          <Select
-            required={true}
-            displayName="Type"
-            {...register("type")}
-          >
-            <option value="OPENING">Opening</option>
-            <option value="ENDING">Ending</option>
-            <option value="INSERT_SONG">Insert Song</option>
-          </Select>
-        </Col>
-        {songSet.pickSystem === "PICKED_BY_PARTICIPANTS" && (
-          <Col md={6}>
-            <Select
-              required={true}
-              displayName="Picked By"
-              errorMessage={errors.pickedById?.message}
-              options={usersOn.map(user => ({ value: (user.user.id), display: user.user.username })) || []}
-              {...register("pickedById")}
-              defaultValue={song.pickedById}
-              value={song.pickedById}
-            ></Select>
-          </Col>
-        )}
-      </Row>
+      <Input
+        required={true}
+        displayName="Embed Link"
+        placeholder="https://drive.goog..."
+        errorMessage={errors.link?.message}
+        {...register("link")}
+        defaultValue={song.link}
+        value={song.link}
+        onChange={onAddSongInputChange}
+      />
+      <Input
+        required={false}
+        displayName="Image URL"
+        placeholder="https://example.com/image.jpg"
+        errorMessage={errors.imageUrl?.message}
+        {...register("imageUrl")}
+        defaultValue={song.imageUrl}
+        value={song.imageUrl}
+        onChange={onAddSongInputChange}
+      />
+      <label className="checkboxGroup" title="The video generator shortens or mutes this song">
+        <input
+          type="checkbox"
+          {...register("copyright")}
+          checked={song.copyright ?? false}
+          onChange={e => updateSongState({ ...song, copyright: e.target.checked })}
+        />
+        Copyrighted on YouTube
+      </label>
+      <Select
+        required={true}
+        displayName="Type"
+        {...register("type")}
+        value={song.type}
+        onChange={e => updateSongState({ ...song, type: e.target.value as SongType })}
+      >
+        <option value="OPENING">Opening</option>
+        <option value="ENDING">Ending</option>
+        <option value="INSERT_SONG">Insert Song</option>
+      </Select>
+      {songSet.pickSystem === "PICKED_BY_PARTICIPANTS" && (
+        <Select
+          required={true}
+          displayName="Picked By"
+          errorMessage={errors.pickedById?.message}
+          options={pickers.map(({ id, username }) => ({ value: id, display: username }))}
+          {...register("pickedById")}
+          placeholder="Choose a participant"
+          value={song.pickedById ?? (isSetCreator ? "" : user.id)}
+          onChange={e => updateSongState({ ...song, pickedById: Number(e.target.value) })}
+        ></Select>
+      )}
       <div className="buttons">
         {
           song.id !== 0 &&
           <Button
             name="Clear"
-            className="clearButton mt-4"
+            className="clearButton"
             type="button"
             onClick={clearSong}
           />
         }
         <Button
-          className="mt-4"
           name={song.id == 0 ? "Add" : "Update"}
           type="submit"
         />

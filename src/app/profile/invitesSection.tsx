@@ -2,7 +2,8 @@
 import { User } from "lucide-react"
 import { Table, TableRow } from "@/components/table"
 import { ActionsInvite } from "./forms/actionsInviteForm"
-import { useState } from "react"
+import { onInviteAnswered } from "@/components/nav/notifications/signal"
+import { useEffect, useState } from "react"
 
 type InvitesSectionProps = {
   dbUser: User;
@@ -11,11 +12,9 @@ type InvitesSectionProps = {
 export function InvitesSection({ dbUser }: InvitesSectionProps) {
   const [invites, setInvites] = useState<UserOn[]>(dbUser.invites?.filter(invite => !invite.accepted) ?? []);
 
-  function removeInvite(invite: UserOn){
-    const newInvites = invites.filter(inviteOld => inviteOld !== invite);
-    
-    setInvites(newInvites)
-  }
+  useEffect(() => onInviteAnswered((publicId) => {
+    setInvites(current => current.filter(invite => invite.songSet.publicId !== publicId));
+  }), []);
   
   return (
     <div className="songSetsInviteDiv">
@@ -37,8 +36,6 @@ export function InvitesSection({ dbUser }: InvitesSectionProps) {
                 </div>
                 <ActionsInvite
                   invite={invite}
-                  userId={dbUser.id}
-                  removeInvite={removeInvite}
                 />
               </TableRow>
             )

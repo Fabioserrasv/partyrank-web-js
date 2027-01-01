@@ -1,3 +1,4 @@
+import { canViewSet, getSetId } from "@/lib/permissions";
 import { getService } from "@/repositories/songfinder.repository";
 
 export async function searchSongFinder(data: SongFinderAction) {
@@ -13,8 +14,11 @@ export async function searchSongFinder(data: SongFinderAction) {
       return songs
     }
 
-    if (data.songSetId != 0) {
-      const songs = await service.searchBySongSetId(Number(data.songSetId));
+    if (data.songSetPublicId) {
+      const songSetId = await getSetId(data.songSetPublicId);
+      if (!(await canViewSet(songSetId))) throw new Error("Access denied");
+
+      const songs = await service.searchBySongSetId(songSetId);
       return songs
     }
 

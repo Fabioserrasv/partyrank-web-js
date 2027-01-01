@@ -1,6 +1,6 @@
 import './createSongSet.scss';
 import { ClientCreateSongPage } from "./clientPage";
-import { checkIsAllowed, handleGetSongSet } from "@/handlers/songset.handlers";
+import { handleGetSongSet } from "@/handlers/songset.handlers";
 import { getServerSession } from 'next-auth';
 import { options } from '@/app/api/auth/[...nextauth]/options';
 import { redirect } from 'next/navigation';
@@ -8,28 +8,22 @@ import { getAllServices } from '@/actions/song-service.actions';
 
 type CreateSongSetProps = {
   params: Promise<{
-    id: number;
+    // Id público do set, ou "0" para criar um novo
+    id: string;
   }>
 }
 
 export default async function CreateSongSet({ params }: CreateSongSetProps) {
   const { id } = await params;
-  const set = await handleGetSongSet(id);
+  const isNew = id === "0";
+  const set = isNew ? null : await handleGetSongSet(id);
   const services = await getAllServices();
   const session = await getServerSession(options)
   const user = session?.user
   if (session == null || user == undefined) redirect("/songsets");
 
-  /*
-    If not a creation of a new song set, check if it is allowed to join.
-  */
-  if (id != 0) {
-    const allowed = await checkIsAllowed(id);
-
-    // if (!allowed) {
-    //   redirect("/songsets")
-    // }
-  }
+  // O set não existe ou o usuário não pode ver
+  if (!isNew && !set) redirect("/songsets?error=not_allowed");
 
   return (
     <div className="createSongSetPage">

@@ -15,9 +15,10 @@ type SongFinderModalProps = {
   changeSongFinderModalOpen: Dispatch<SetStateAction<boolean>>
   setSongSet: Dispatch<SetStateAction<SongSet>>;
   services: SongService[];
+  pickedBy?: User;
 }
 
-export function SongFinderModal({ changeSongFinderModalOpen, addSongToSongSetState, songSet, setSongSet, services }: SongFinderModalProps) {
+export function SongFinderModal({ changeSongFinderModalOpen, addSongToSongSetState, songSet, setSongSet, services, pickedBy }: SongFinderModalProps) {
   const [isLoading, setIsLoadind] = useState<boolean>(false);
   const [songsFind, setSongsFind] = useState<SongWeb[]>([]);
 
@@ -38,7 +39,7 @@ export function SongFinderModal({ changeSongFinderModalOpen, addSongToSongSetSta
   async function onSubmitHandleAddSong(data: AddSongFormSchema) {
     try {
       setIsLoadind(true);
-      const id = await handleAddSongFormSubmit(data, songSet.id)
+      const id = await handleAddSongFormSubmit(data, songSet.publicId)
       if (id) {
         addSongToSongSetState({
           id: Number(id),
@@ -47,6 +48,7 @@ export function SongFinderModal({ changeSongFinderModalOpen, addSongToSongSetSta
           link: data.link,
           name: data.name,
           type: data.type,
+          pickedBy: pickedBy,
           scores: [],
           songSet: songSet
         })
@@ -66,7 +68,7 @@ export function SongFinderModal({ changeSongFinderModalOpen, addSongToSongSetSta
       artist: song.artist,
       link: song.video?.link || '',
       name: song.title,
-      type: 'ENDING'
+      type: convertType(song.type)
     })
   }
 
@@ -87,8 +89,8 @@ export function SongFinderModal({ changeSongFinderModalOpen, addSongToSongSetSta
           artist: songsFind[i].artist,
           link: songsFind[i].video?.link || '',
           name: songsFind[i].title,
-          type: 'ENDING'
-        }, songSet.id)
+          type: convertType(songsFind[i].type)
+        }, songSet.publicId)
 
         if (id) {
           songsToAddToState.push({
@@ -98,6 +100,7 @@ export function SongFinderModal({ changeSongFinderModalOpen, addSongToSongSetSta
             link: songsFind[i].video?.link || '',
             name: songsFind[i].title,
             type: convertType(songsFind[i].type),
+            pickedBy: pickedBy,
             scores: [],
             songSet: songSet
           })

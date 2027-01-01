@@ -1,127 +1,240 @@
-.home-table {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+// O reset global define a cor de cada elemento, então o ícone precisa receber a cor nos filhos também
+@mixin accentColor {
+  color: $primaryColor;
 
-  margin-top: 10px;
-
-  .table-home-song-sets {
-    width: 100% !important;
-    tbody {
-      tr:last-child td:first-child {
-        border-bottom-left-radius: 15px;
-      }
-
-      tr:last-child td:last-child {
-        border-bottom-right-radius: 15px;
-      }
-
-      tr:first-child td:first-child {
-        border-top-left-radius: 15px;
-      }
-
-      tr:first-child td:last-child {
-        border-top-right-radius: 15px;
-      }
-
-      tr {
-        height: 90px;
-
-        td{
-          height: 100%;
-          div:first-child{
-            height: 100%;
-          }
-        }
-
-        &:hover {
-          box-shadow: 0 0 10px 0 rgba(255,255,255, 0.1);
-        }
-        
-        @include mobile {
-          .score-td {
-            display: none;
-          }
-          .user-td {
-            display: none;
-          }
-        }
-
-        .first-column {
-
-          .title {
-            font-size: 1.5rem;
-            font-weight: 600;
-            width: 100%;
-
-            @include mobile {
-              width: 50%;
-            }
-
-            // white-space: nowrap;
-            // overflow: hidden !important;
-            // text-overflow: ellipsis;
-        
-          }
-
-          .songs {
-            font-size: .7rem;
-            font-weight: 400;
-          }
-
-          .created-at {
-            font-size: .7rem;
-            font-weight: 400;
-          }
-
-          display: flex;
-          flex-direction: row;
-
-          img {
-            border-radius: 5px;
-          }
-
-          div {
-            margin-left: 5px;
-            display: flex;
-            flex-direction: column;
-          }
-        }
-
-        .icon-button {
-          cursor: pointer;
-
-          height: 70px !important;
-
-          @include mobile {
-            .icon-edit {
-              display: none;
-            }
-          }
-
-          .open {
-            display: none;
-            margin-bottom: 2px;
-          }
-
-          &:hover {
-            .open {
-              display: block;
-            }
-
-            .closed {
-              display: none;
-            }
-          }
-        }
-      }
-
-
-    }
-
+  @include dark {
+    color: $secondaryColor;
   }
 }
 
-.pointer{
+.song-set-list {
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+  margin: .6rem 0 1.25rem;
+  padding: 0;
+  list-style: none;
+
+  // Grid em vez de tabela: a altura em % dentro das células variava entre navegadores
+  // e deixava as colunas coladas no topo da linha
+  .song-set-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 50px minmax(0, 1fr) 130px 180px 92px;
+    align-items: center;
+    column-gap: 1rem;
+    min-height: 90px;
+    padding: .6rem 1rem .6rem .75rem;
+    border: 1px solid rgba(128, 128, 128, .25);
+    border-radius: .9rem;
+    background-color: #fff;
+    transition: border-color .2s, box-shadow .2s;
+
+    @include dark {
+      background-color: $darkSecondBackground;
+    }
+
+    &:hover,
+    &:focus-within {
+      border-color: $primaryColor;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, .15);
+
+      @include dark {
+        border-color: $secondaryColor;
+      }
+    }
+  }
+
+  .cover {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 70px;
+    border-radius: .5rem;
+    object-fit: cover;
+    background-color: rgba(128, 128, 128, .2);
+
+    svg,
+    svg > * {
+      color: #808080;
+    }
+  }
+
+  .info {
+    min-width: 0;
+  }
+
+  .title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+
+  // Estende o link do título para a linha toda
+  .title-area::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .title-area {
+    text-decoration: none;
+
+    &:focus-visible {
+      outline: none;
+    }
+
+    &:focus-visible::after {
+      outline: 2px solid $primaryColor;
+
+      @include dark {
+        outline-color: $secondaryColor;
+      }
+    }
+  }
+
+  .songs {
+    font-size: .85rem;
+    opacity: .75;
+    // A opacidade põe o texto acima do link da linha; sem isto ele engoliria o clique
+    pointer-events: none;
+  }
+
+  .meta {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    min-width: 0;
+    font-size: .95rem;
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    svg {
+      flex-shrink: 0;
+
+      &,
+      > * {
+        @include accentColor;
+      }
+    }
+  }
+
+  // Acima do link da linha, para os botões receberem o próprio clique
+  .actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: flex-end;
+    gap: .25rem;
+  }
+
+  .action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: .6rem;
+    background-color: transparent;
+    cursor: pointer;
+    transition: background-color .2s;
+
+    &:hover,
+    &:focus-visible {
+      background-color: rgba(128, 128, 128, .25);
+
+      svg,
+      svg > * {
+        @include accentColor;
+      }
+    }
+
+    .open {
+      display: none;
+    }
+
+    &:hover,
+    &:focus-visible {
+      .open {
+        display: block;
+      }
+
+      .closed {
+        display: none;
+      }
+    }
+  }
+
+  // Sem espaço para colunas, tipo e criador descem para baixo do título
+  @include mobile {
+    .song-set-row {
+      grid-template-columns: 50px auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        "cover info info actions"
+        "cover score user actions";
+      column-gap: .75rem;
+      row-gap: .35rem;
+    }
+
+    .cover {
+      grid-area: cover;
+    }
+
+    .info {
+      grid-area: info;
+      align-self: end;
+    }
+
+    .score {
+      grid-area: score;
+    }
+
+    .user {
+      grid-area: user;
+    }
+
+    .score,
+    .user {
+      align-self: start;
+      font-size: .8rem;
+
+      svg {
+        width: 16px;
+        height: 16px;
+      }
+    }
+
+    .actions {
+      grid-area: actions;
+    }
+
+    .title {
+      font-size: 1rem;
+    }
+  }
+}
+
+.song-set-empty {
+  margin: .6rem 0 1.25rem;
+  padding: 2.5rem 1rem;
+  border: 1px dashed rgba(128, 128, 128, .5);
+  border-radius: .9rem;
+  text-align: center;
+}
+
+.pointer {
   cursor: pointer;
 }

@@ -1,81 +1,52 @@
 'use client'
-import { useTheme } from '@/context/ThemeContext';
-import { generatePlaceholderUsers } from "@/lib/utils";
 import { ProfilePicture } from "@/components/profile-picture";
-import Table from 'react-bootstrap/Table';
+import { ChartNoAxesColumn, ListMusic } from 'lucide-react';
 import Pagination from 'react-bootstrap/Pagination';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import './user-table.scss';
 
 type UsersTableProps = {
-  users: User[];
+  users: UserRanking[];
   itemsPerPage?: number;
 }
 
-type handlePageClickProps = {
-  selected: number;
-}
-
-export function UsersTable({ users, itemsPerPage = 5 }: UsersTableProps) {
-  const { isDarkMode } = useTheme();
-  const [itemOffset, setItemOffset] = useState(0);
-  const [currentItems, setCurrentItems] = useState<User[]>(users.slice(itemOffset, (itemOffset + itemsPerPage)));
+export function UsersTable({ users, itemsPerPage = 10 }: UsersTableProps) {
+  const [page, setPage] = useState(0);
   const pageCount = Math.ceil(users.length / itemsPerPage);
+  const offset = page * itemsPerPage;
 
-  const handlePageClick = ({ selected }: handlePageClickProps) => {
-    const newOffset = (selected * itemsPerPage) % users.length;
-    setItemOffset(newOffset);
-  };
-
-  useEffect(() => {
-    const endOffset = itemOffset + itemsPerPage;
-    const slicedUsers = users.slice(itemOffset, endOffset);
-    const usersWithPlaceholders = [...slicedUsers];
-    generatePlaceholderUsers(usersWithPlaceholders, itemsPerPage);
-    setCurrentItems(usersWithPlaceholders);
-  }, [users, itemOffset, itemsPerPage]);
+  if (users.length === 0) {
+    return <p className="users-empty">No users found</p>;
+  }
 
   return (
     <>
-      <Table style={{ width: '40%' }} striped variant={isDarkMode ? 'dark' : 'light'}>
-        <tbody>
-          {currentItems && currentItems.length > 0 ? currentItems.map((u) => {
-            return (
-              u.isPlaceholder ? (
-                <tr key={u.id}>
-                  <td height={130}></td>
-                  <td height={130}></td>
-                </tr>
-              ) : (
-                <tr key={u.id}>
-                  <td>
-                    <ProfilePicture userId={u.id} imageUrl={u.imageUrl} width={120} height={120} alt="" />
-                  </td>
-                  <td>
-                    <div className='d-flex align-items-center username-td flex-column'>
-                      <span>{u.username}</span>
-                      <span>Average: {u.average}</span>
-                    </div>
-                  </td>
-                </tr>
-              )
-            )
-          }) : (
-            <tr>
-              <td colSpan={2}>Nenhum usuário encontrado</td>
-            </tr>
-          )}
-        </tbody>
-      </Table>
+      <ol className="users-list" start={offset + 1}>
+        {users.slice(offset, offset + itemsPerPage).map((user, index) => {
+          const position = offset + index + 1;
+
+          return (
+            <li className="user-row" key={user.id}>
+              <span className={`position ${position <= 3 ? 'top' : ''}`}>{position}</span>
+              <ProfilePicture className="photo" userId={user.id} imageUrl={user.imageUrl} width={52} height={52} alt="" />
+              <span className="username">{user.username}</span>
+              <div className="stat participations">
+                <ListMusic size={20} aria-hidden />
+                <span><b>{user.participations}</b> {user.participations === 1 ? 'party rank' : 'party ranks'}</span>
+              </div>
+              <div className="stat average">
+                <ChartNoAxesColumn size={20} aria-hidden />
+                <span>Average: <b>{user.average}</b></span>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
       {pageCount > 1 && (
-        <div className='d-flex justify-content-center mt-3'>
+        <div className='d-flex justify-content-center'>
           <Pagination>
             {Array.from({ length: pageCount }, (_, index) => (
-              <Pagination.Item 
-                key={index} 
-                active={index === itemOffset / itemsPerPage} 
-                onClick={() => handlePageClick({ selected: index })}
-              >
+              <Pagination.Item key={index} active={index === page} onClick={() => setPage(index)}>
                 {index + 1}
               </Pagination.Item>
             ))}
@@ -85,4 +56,3 @@ export function UsersTable({ users, itemsPerPage = 5 }: UsersTableProps) {
     </>
   )
 }
-

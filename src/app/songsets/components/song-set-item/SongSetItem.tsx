@@ -68,7 +68,7 @@ export function SongSetItem({ songSet, pageType, onJoinPublicSongSet }: SongSetI
 
   return (
     <div className='songitem'>
-      <Link className='title-link' href={`/songsets/vote/${songSet.id}`}>
+      <Link className='title-link' href={`/songsets/vote/${songSet.publicId}`}>
         <span className='title'>{songSet.name}</span>
       </Link>
       <div className='songinfo'>
@@ -137,10 +137,10 @@ export function SongSetItem({ songSet, pageType, onJoinPublicSongSet }: SongSetI
           {
             pageType == 'private' ?
               <>
-                <Link href={`/songsets/create/${songSet.id}`}>
+                <Link href={`/songsets/create/${songSet.publicId}`}>
                   <FolderEdit />
                 </Link>
-                <Link href={`/songsets/vote/${songSet.id}`}>
+                <Link href={`/songsets/vote/${songSet.publicId}`}>
                   <Play />
                 </Link>
               </>

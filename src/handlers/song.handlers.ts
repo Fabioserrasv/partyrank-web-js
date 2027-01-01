@@ -1,8 +1,9 @@
 'use server'
 import { createMultipleSongs, createSong, deleteSong, updateSong } from "@/actions/song.actions";
 import { AddSongFormSchema } from "@/app/songsets/create/[id]/clientPage";
+import { getSetId } from "@/lib/permissions";
 
-export async function handleAddSongFormSubmit(data: AddSongFormSchema, songSetId: number) {
+export async function handleAddSongFormSubmit(data: AddSongFormSchema, songSetPublicId: string) {
   try {
     let newSong: false | Song = false
     const song = {
@@ -12,8 +13,9 @@ export async function handleAddSongFormSubmit(data: AddSongFormSchema, songSetId
       name: data.name,
       imageUrl: data.imageUrl,
       type: data.type,
-      pickedBy: data.pickedBy,
-      songSetId: songSetId
+      copyright: data.copyright,
+      pickedById: data.pickedById ?? data.pickedBy?.id,
+      songSetId: await getSetId(songSetPublicId)
     };
 
     if (data.id == 0) {
@@ -29,8 +31,9 @@ export async function handleAddSongFormSubmit(data: AddSongFormSchema, songSetId
   }
 }
 
-export async function handleAddMultipleSongsFormSubmit(data: AddSongFormSchema[], songSetId: number) {
+export async function handleAddMultipleSongsFormSubmit(data: AddSongFormSchema[], songSetPublicId: string) {
   try {
+    const songSetId = await getSetId(songSetPublicId);
     const newSongs = await createMultipleSongs(data.map(d => ({
       anime: d.anime,
       artist: d.artist,
@@ -38,6 +41,8 @@ export async function handleAddMultipleSongsFormSubmit(data: AddSongFormSchema[]
       name: d.name,
       imageUrl: d.imageUrl,
       type: d.type,
+      // Vem de um JSON digitado: só o true de verdade marca a música
+      copyright: d.copyright === true,
       songSetId: songSetId,
       pickedById: d.pickedById ? Number(d.pickedById) : undefined
     })));

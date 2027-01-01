@@ -19,6 +19,47 @@ export function reverseArray<T>(array: T[]): T[] {
   return [...a].reverse();
 }
 
+/*
+  Check if the user can fill the suggested time on the song set
+*/
+export function canSuggestTime(
+  set: Pick<SongSet, "timeMethod" | "timeUserId">,
+  userId: number,
+): boolean {
+  if (set.timeMethod === "ONE_PARTICIPANT") return set.timeUserId === Number(userId);
+  return set.timeMethod === "ALL_PARTICIPANTS";
+}
+
+/*
+  Convert YouTube links (watch, youtu.be, shorts, live) to the embed format.
+  Any other link, or one already on embed format, is returned unchanged
+*/
+export function convertToEmbedLink(link: string): string {
+  const trimmed = link.trim();
+
+  try {
+    const url = new URL(/^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`);
+    const host = url.hostname.replace(/^(www|m|music)\./, "");
+    const [firstPath, secondPath] = url.pathname.split("/").filter(Boolean);
+    let videoId: string | null | undefined;
+
+    if (host === "youtu.be") {
+      videoId = firstPath;
+    } else if (host === "youtube.com") {
+      if (firstPath === "watch") videoId = url.searchParams.get("v");
+      if (firstPath === "shorts" || firstPath === "live") videoId = secondPath;
+    }
+
+    if (videoId && /^[\w-]{11}$/.test(videoId)) {
+      return `https://www.youtube.com/embed/${videoId}`;
+    }
+  } catch {
+    // Não é uma URL válida: mantém o que foi digitado
+  }
+
+  return link;
+}
+
 export function getUserImageUrlPath(url: string | null | undefined): string {
   if (url != "" && url != null && url != undefined) {
     // Se a URL já contém o caminho completo, usar diretamente
@@ -31,6 +72,25 @@ export function getUserImageUrlPath(url: string | null | undefined): string {
     return `/api/user-images/${url}`;
   }
   return `/api/user-images/default_user_profilepic.png`;
+}
+
+// Pelo construtor, porque o target do tsconfig (es5) não aceita a flag "u" em /.../
+const notLetterOrNumber = new RegExp("[^\\p{L}\\p{N}\\p{M}]", "gu");
+
+// Ignora maiúsculas, acentos, espaços e pontuação, mantendo as letras de qualquer alfabeto (japonês incluso)
+function normalizeSongText(text: string) {
+  const plain = text
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+
+  // Um nome só com símbolos, como "!!!", ficaria vazio e seria igual a qualquer outro assim
+  return plain.replace(notLetterOrNumber, "") || plain.trim();
+}
+
+// Chave igual para a mesma música cadastrada em party ranks diferentes
+export function getSongKey({ artist, name }: { artist: string, name: string }) {
+  return `${normalizeSongText(artist)}|${normalizeSongText(name)}`;
 }
 
 export function normalizeUsername(username: string) {
@@ -46,44 +106,4 @@ export function getUserImageUrlPathFromUsername(username: string): string {
     return `/api/user-images/user_images/${normalizeUsername(username)}.png`;
   }
   return `/api/user-images/user_images/default_user_profilepic.png`;
-}
-
-export function generatePlaceholderSets(
-  songSets: SongSet[],
-  itemsPerPage: number,
-) {
-  if (songSets.length < itemsPerPage) {
-    const diff = itemsPerPage - songSets.length;
-    for (let i = 0; i < diff; i++) {
-      songSets.push({
-        id: Math.random() + i * 10,
-        name: `-`,
-        anilistLink: "",
-        isPlaceholder: true,
-        coverImage: "",
-        songs: [],
-        type: "PRIVATE",
-        status: "PAUSED",
-        scoreSystem: "RANKING",
-        pickSystem: "HOST",
-        user: undefined,
-      });
-    }
-  }
-}
-
-export function generatePlaceholderUsers(users: User[], itemsPerPage: number) {
-  if (users.length < itemsPerPage) {
-    const diff = itemsPerPage - users.length;
-    for (let i = 0; i < diff; i++) {
-      users.push({
-        id: Math.random() + i * 10,
-        username: "-",
-        animeList: "",
-        isPlaceholder: true,
-        imageUrl: undefined,
-        average: undefined,
-      });
-    }
-  }
 }

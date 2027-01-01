@@ -13,6 +13,7 @@ export function convertDbSongToModel(data: any): Song {
     link: data.link,
     imageUrl: data.imageUrl,
     type: data.type,
+    copyright: data.copyright,
     scores: data.scores,
     pickedBy: data.pickedBy ? convertDbUserToModel(data.pickedBy) : undefined,
     createdAt: data.createdAt,

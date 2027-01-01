@@ -18,7 +18,8 @@ model User {
   admin Boolean
   acceptingInvite Boolean @default(true)
   scores Score[]
-  SongSetsCreated SongSet[]
+  SongSetsCreated SongSet[] @relation("SongSetCreator")
+  SongSetsTimeUser SongSet[] @relation("SongSetTimeUser")
   SongSetsOn UsersOnSongSet[]
   SongsPicked Song[]
   createdAt DateTime?
@@ -52,12 +53,20 @@ enum SongSetPickSystem {
   PICKED_BY_PARTICIPANTS
 }
 
+enum SongSetTimeMethod {
+  ALL_PARTICIPANTS
+  ONE_PARTICIPANT
+  NO_ONE
+}
+
 model SongSet {
   id Int @id @default(autoincrement())
+  // Usado nas URLs; o id numérico fica só por dentro
+  publicId String @unique @default(uuid()) @map("public_id") @db.Char(36)
   name String
   anilistLink String?
   songs Song[]
-  user User @relation(fields: [userId], references: [id])
+  user User @relation("SongSetCreator", fields: [userId], references: [id])
   userId Int
   status SongSetStatus @default(ON_GOING)
   type SongSetInviteType @default(PRIVATE)
@@ -65,6 +74,9 @@ model SongSet {
   users UsersOnSongSet[]
   maxUsers Int? @default(0) 
   pickSystem SongSetPickSystem @default(HOST)
+  timeMethod SongSetTimeMethod @default(ALL_PARTICIPANTS) @map("time_method")
+  timeUser User? @relation("SongSetTimeUser", fields: [timeUserId], references: [id])
+  timeUserId Int? @map("time_user_id")
   createdAt DateTime?
   updatedAt DateTime?
   deletedAt DateTime?
@@ -99,6 +111,7 @@ model Song {
   link String
   imageUrl String?
   type SongType @default(OPENING)
+  copyright Boolean @default(false)
   scores Score[]
   pickedBy User? @relation(fields: [pickedById], references: [id])
   pickedById Int?

@@ -75,24 +75,24 @@ export function ChangeUserInfoForm({ user }: ChangeAnimeListFormProps) {
   return (
     <form onSubmit={handleSubmit(onSubmitFormUserInfo)} className="formAnimeList">
       {isLoading && <LoadingComponent />}
-      <div className="inputs">
-        <Input
-          displayName="Username"
-          placeholder="xxSuperNarutoxx"
-          {...register("username")}
-          value={userInput.username}
-          onChange={onInputChange}
-          errorMessage={errors.username?.message}
-        />
-        <Input
-          displayName="Anime List Link"
-          placeholder="https://myanimelist.net/profile/elonmusk"
-          {...register("animelist")}
-          value={userInput.animelist}
-          onChange={onInputChange}
-          errorMessage={errors.animelist?.message}
-        />
-      </div>
+      <Input
+        displayName="Username"
+        id="username"
+        placeholder="xxSuperNarutoxx"
+        {...register("username")}
+        value={userInput.username}
+        onChange={onInputChange}
+        errorMessage={errors.username?.message}
+      />
+      <Input
+        displayName="Anime List Link"
+        id="animelist"
+        placeholder="https://myanimelist.net/profile/elonmusk"
+        {...register("animelist")}
+        value={userInput.animelist}
+        onChange={onInputChange}
+        errorMessage={errors.animelist?.message}
+      />
       <Button
         name="Update"
         className="updateAnimeListButton"

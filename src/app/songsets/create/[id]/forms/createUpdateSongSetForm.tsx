@@ -26,24 +26,24 @@ export function CreateUpdateSongSetForm({ songSet, user, setTab, setSongSet, but
   });
   const [isLoading, setIsLoadind] = useState<boolean>(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState<boolean>(false);
-  const { push, refresh } = useRouter();
+  const { push } = useRouter();
 
-  function updateSetSongSet(name: string, anilistLink: string, id: number) {
+  function updateSetSongSet(name: string, anilistLink: string, { id, publicId }: { id: number, publicId: string }) {
     setSongSet({
       ...songSet,
       name: name,
       anilistLink: anilistLink,
       user: user,
-      id: Number(id)
+      id: id,
+      publicId: publicId
     })
   }
 
   async function onSubmitDeleteSongSet() {
     try {
       setIsLoadind(true);
-      if (await handleDeleteSongSet(songSet.id)) {
+      if (await handleDeleteSongSet(songSet.publicId)) {
         toast.success("Song Set deleted successfully");
-        refresh();
         push(`/songsets`);
       }
     } catch (error) {
@@ -56,19 +56,15 @@ export function CreateUpdateSongSetForm({ songSet, user, setTab, setSongSet, but
   async function onSubmitHandleCreateSongSet(data: SongSetPostData) {
     try {
       setIsLoadind(true);
-      data.id = songSet.id;
-      const id = await handleCreateSongSetFormSubmit(data)
+      const isNew = songSet.id == 0;
+      const savedSet = await handleCreateSongSetFormSubmit(data, songSet.publicId)
 
-      const newOrUp = data.id == 0 ? "created" : "updated";
-
-      if (data.id == 0) {
+      if (isNew) {
         setTab("songs");
       }
 
-      if (id) {
-        updateSetSongSet(songSet.name, songSet.anilistLink, Number(id));
-        toast.success(`Song set ${newOrUp} successfully`)
-      }
+      updateSetSongSet(songSet.name, songSet.anilistLink, savedSet);
+      toast.success(`Song set ${isNew ? "created" : "updated"} successfully`)
     } catch (error) {
       toast.error("Something went wrong")
     } finally {
@@ -77,11 +73,11 @@ export function CreateUpdateSongSetForm({ songSet, user, setTab, setSongSet, but
   }
 
   function onNameInputChange(e: React.ChangeEvent<HTMLInputElement>) {
-    updateSetSongSet(e.target.value, songSet.anilistLink, songSet.id)
+    updateSetSongSet(e.target.value, songSet.anilistLink, songSet)
   }
 
   function onAnilistLinkChange(e: React.ChangeEvent<HTMLInputElement>) {
-    updateSetSongSet(songSet.name, e.target.value, songSet.id)
+    updateSetSongSet(songSet.name, e.target.value, songSet)
   }
 
   return (

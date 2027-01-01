@@ -57,6 +57,8 @@ export function ChangePasswordForm({ id }: ChangePasswordFormProps) {
       if (response) {
         toast.success("Password updated successfully.")
         signOut();
+      } else {
+        toast.error("Current password is incorrect.")
       }
     } catch (error) {
       toast.error("Something went wrong.")
@@ -68,7 +70,8 @@ export function ChangePasswordForm({ id }: ChangePasswordFormProps) {
     <form onSubmit={handleSubmit(onSubmitChangePasswordForm)} className="formPassword">
       {isLoading && <LoadingComponent />}
       <Input
-        displayName="Old Password"
+        id="oldPassword"
+        displayName="Current Password"
         placeholder="******"
         type="password"
         {...register('oldPassword')}
@@ -77,6 +80,7 @@ export function ChangePasswordForm({ id }: ChangePasswordFormProps) {
         errorMessage={errors.oldPassword?.message}
       />
       <Input
+        id="newPassword"
         displayName="New Password"
         placeholder="******"
         {...register('newPassword')}
@@ -86,6 +90,7 @@ export function ChangePasswordForm({ id }: ChangePasswordFormProps) {
         errorMessage={errors.newPassword?.message}
       />
       <Input
+        id="renewPassword"
         displayName="Repeat New Password"
         placeholder="******"
         type="password"

@@ -35,11 +35,11 @@ export function TablePaginated({ itemsPerPage, pageType, sets, user }: Paginated
 
   async function onJoinPublicSongSet(songSet: SongSet) {
     try {
-      const response = await handleJoinPublicSongSet(songSet.id, user.id)
+      const response = await handleJoinPublicSongSet(songSet.publicId)
       if (response) {
         removeSetFromSongSets(songSet)
         toast.success("Joined song set successfully!")
-        push(`/songsets/create/${songSet.id}`)
+        push(`/songsets/create/${songSet.publicId}`)
       }
     } catch (error) {
       toast.error("Something went wrong!")

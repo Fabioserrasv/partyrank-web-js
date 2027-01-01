@@ -2,7 +2,7 @@
 import { Select } from "@/components/select";
 import { Table, TableRow } from "@/components/table";
 import { reverseArray } from "@/lib/utils";
-import { Globe, Image, Mic2, Monitor, User, X } from "lucide-react";
+import { Copyright, Globe, Image, Mic2, Monitor, User, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import ConfirmDeleteModal from '@/components/confirm-delete-modal';
 
@@ -104,6 +104,14 @@ export function SongsTab({ onDeleteSong, onSongClick, songs, isSetCreator }: Son
                       <Mic2 />
                       {formattedTypes[song.type]}
                     </span>
+                    {
+                      song.copyright && (
+                        <span>
+                          <Copyright />
+                          Copyright
+                        </span>
+                      )
+                    }
                     {
                       song.pickedBy && (
                         <span key={song.pickedBy.id}  >

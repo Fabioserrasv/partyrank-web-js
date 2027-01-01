@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
+import { UserPlus } from "lucide-react";
 import { handleInviteUser } from "@/handlers/songset.handlers";
 
 type InviteUserSchema = {
@@ -14,41 +15,38 @@ type InviteUserSchema = {
 }
 
 type InviteUserFormProps = {
-  songSetId: number;
+  songSet: SongSet;
   addInvite: (invite: UserOn) => void
 }
 
-export function InviteUserForm({ songSetId, addInvite }: InviteUserFormProps) {
-  const { register, handleSubmit, formState: { errors }, setValue } = useForm<InviteUserSchema>({
+export function InviteUserForm({ songSet, addInvite }: InviteUserFormProps) {
+  const { register, handleSubmit, formState: { errors }, reset } = useForm<InviteUserSchema>({
     resolver: zodResolver(inviteUserSchema)
   });
   const [isLoading, setIsLoadind] = useState<boolean>(false);
 
+  function isInSet(username: string) {
+    const users = [songSet.user, ...(songSet.usersOn ?? []).map(({ user }) => user)];
+
+    return users.some(user => user?.username.toLowerCase() === username.toLowerCase());
+  }
+
   async function onSubmitInvite(data: InviteUserSchema) {
+    const username = data.username.trim();
+
+    if (isInSet(username)) {
+      toast.error("This user is already in the song set");
+      return;
+    }
+
     try {
       setIsLoadind(true);
-      const response = await handleInviteUser(songSetId, data.username)
+      const user = await handleInviteUser(songSet.publicId, username)
 
-      if (response) {
+      if (user) {
         toast.success("User invited successfully!")
-        addInvite({
-          accepted: false,
-          songSet: {
-            id: songSetId,
-            name: "",
-            anilistLink: "",
-            type: 'PRIVATE' as SongSetType,
-            scoreSystem: "SCORING" as SongSetScoreSystemType,
-            status: 'ON_GOING' as SongSetStatus,
-            songs: [],
-            pickSystem: 'HOST',
-          },
-          user: {
-            id: 0,
-            animeList: "",
-            username: data.username
-          }
-        })
+        addInvite({ accepted: false, songSet, user })
+        reset();
         return;
       }
 
@@ -61,19 +59,20 @@ export function InviteUserForm({ songSetId, addInvite }: InviteUserFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmitInvite)}>
+    <form onSubmit={handleSubmit(onSubmitInvite)} className="invite-form">
       {isLoading && <LoadingComponent />}
-      <div className="inviteDiv">
-        <Input
-          displayName="User"
-          placeholder="Invite user..."
-          {...register('username')}
-          errorMessage={errors.username?.message}
-        />
-        <Button
-          name="Invite"
-        />
-      </div>
+      <Input
+        id="username"
+        displayName="Username"
+        placeholder="Who do you want to invite?"
+        autoComplete="off"
+        {...register('username')}
+        errorMessage={errors.username?.message}
+      />
+      <Button type="submit" disabled={isLoading}>
+        <UserPlus size={18} aria-hidden />
+        Invite
+      </Button>
     </form>
   )
 }

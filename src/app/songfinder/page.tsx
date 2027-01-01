@@ -1,4 +1,3 @@
-import { handleSongFinderFormSubmit } from '@/handlers/songfinder.handlers'
 import { SongFinderClientPage } from './clientPage'
 import './songfinder.scss'
 import { getAllServices } from '@/actions/song-service.actions'
@@ -8,7 +7,10 @@ export default async function SongFinder() {
 
   return (
     <div className="songFinderPage">
-      <SongFinderClientPage services={services} />
+      <div className="finder-panel">
+        <h3>Song Finder</h3>
+        <SongFinderClientPage services={services} />
+      </div>
     </div>
   )
 }

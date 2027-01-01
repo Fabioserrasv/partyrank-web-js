@@ -1,86 +1,80 @@
 .dropdown-menu {
   position: absolute;
-  width: 200px;
-  top: 95px;
-  right: 10px;
-  
-  @include mobile {
-    top: 335px;
-    right: 15px;
-  }
-  
+  top: calc(100% + 12px);
+  right: 0;
+  width: 220px;
+  padding: .5rem;
+  border: 1px solid rgba(128, 128, 128, .3);
+  border-radius: .75rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
   background-color: $lightSecondBackground;
-  border-radius: .3rem;
-  padding: 1rem;
 
   display: flex;
   flex-direction: column;
-  justify-content: left;
+  gap: .15rem;
+  transition: opacity .2s ease, transform .2s ease, visibility .2s;
 
   @include dark {
     background-color: $darkSecondBackground;
   }
 
-  &.active{
+  &.active {
     opacity: 1;
     visibility: visible;
-    transform: translateX(0);
-    transition: 1s ease;
+    transform: none;
   }
 
-  &.inactive{
+  // visibility evita clicar ou focar o menu fechado
+  &.inactive {
     opacity: 0;
-    visibility: visible;
-    transform: translateY(-500px);
-    transition: 1s ease;
+    visibility: hidden;
+    transform: translateY(-10px);
   }
 
-  &::before{
+  // Setinha apontando para a foto
+  &::before {
     content: "";
     position: absolute;
-    top: -5px;
+    top: -7px;
     right: 20px;
-    height: 20px;
-    width: 20px;
-    background-color: $lightSecondBackground;
+    width: 12px;
+    height: 12px;
+    border: solid rgba(128, 128, 128, .3);
+    border-width: 1px 0 0 1px;
+    background-color: inherit;
     transform: rotate(45deg);
-    transition: 1s ease;
-    @include dark {
-      background-color: $darkSecondBackground;
-    }
   }
 
   .item {
-    color: $lightTextPrimary;
-    padding: 15px 0;
-    list-style: none;
-    list-style-type: none;
-    text-align: left;
-        
     display: flex;
     align-items: center;
+    gap: .75rem;
+    padding: .65rem .75rem;
+    border-radius: .5rem;
+    font-size: 1rem;
+    list-style: none;
+    text-align: left;
     cursor: pointer;
-    position: relative;
+    transition: background-color .2s;
 
-    transition: .5s;
-    &:hover{
-      background-color: rgba(107, 113, 127, 0.3);
-      
-      @include dark {
-        background-color: rgba(107, 113, 127, 0.3);
+    .icon {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+    }
+
+    &:hover {
+      background-color: rgba(107, 113, 127, .25);
+
+      span,
+      .icon,
+      .icon > * {
+        color: $primaryColor;
+
+        @include dark {
+          color: $secondaryColor;
+        }
       }
     }
-    
-    span{
-      margin-left: 10px;
-    }
-
-    &:not(:first-child){
-      border-top: 1px solid $lightTextPrimary;
-      @include dark{
-        border-top: 1px solid $darkTextPrimary;
-      }
-    }
-
   }
 }

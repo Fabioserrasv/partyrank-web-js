@@ -16,6 +16,7 @@ type SongPostData = {
   link: string;
   imageUrl?: string;
   type: string;
+  copyright?: boolean;
   pickedById?: number;
   pickedBy?: User;
 }
@@ -29,6 +30,7 @@ type Song = {
   link: string;
   imageUrl?: string;
   type: SongType;
+  copyright?: boolean;
   scores: Score[];
   pickedBy?: User;
   pickedById?: number;

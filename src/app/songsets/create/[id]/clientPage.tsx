@@ -5,6 +5,7 @@ import { AddSongForm } from "./forms/addSongForm";
 import toast from "react-hot-toast";
 import { SongFinderModal } from "./modals/songFinderModal";
 import { UsersTab } from "./tabs/usersTab";
+import { SettingsTab } from "./tabs/settingsTab";
 import { SongsTab } from "./tabs/songsTab";
 import { handleDeleteSong } from "@/handlers/song.handlers";
 import { SongSetTabs, tabs } from "@/components/songset-tabs";
@@ -30,12 +31,14 @@ export type AddSongFormSchema = {
   link: string;
   imageUrl?: string;
   type: SongType;
+  copyright?: boolean;
   pickedById?: number;
   pickedBy?: User;
 }
 
 const initialValue: SongSet = {
   id: 0,
+  publicId: '',
   name: '',
   type: 'PRIVATE' as SongSetType,
   status: 'ON_GOING' as SongSetStatus,
@@ -43,6 +46,7 @@ const initialValue: SongSet = {
   songs: [],
   anilistLink: '',
   pickSystem: 'HOST',
+  timeMethod: 'ALL_PARTICIPANTS',
 }
 
 export const initialSongValue: AddSongFormSchema = {
@@ -53,6 +57,7 @@ export const initialSongValue: AddSongFormSchema = {
   link: '',
   imageUrl: '',
   type: 'OPENING' as SongType,
+  copyright: false,
   pickedById: undefined,
   pickedBy: undefined
 }
@@ -65,7 +70,10 @@ export function ClientCreateSongPage({ dbSet, user, services }: ClientCreateSong
   const [isLeaveModalOpen, setIsLeaveModalOpen] = useState<boolean>(false);
   const [tab, setTab] = useState<tabs>("");
   const [isSetCreator, setIsSetCreator] = useState<boolean>(false);
-  const { push, refresh } = useRouter();
+  const { push } = useRouter();
+
+  const canAddSongs = isSetCreator || (songSet.pickSystem == 'PICKED_BY_PARTICIPANTS'
+    && Boolean(songSet.usersOn?.some(userOn => userOn.accepted && userOn.user.id == user.id)));
 
   const cardTitle = dbSet == null ? "Create new Song set" : "Edit song set"
   const buttonTitle = dbSet == null ? "Create" : "Update";
@@ -119,6 +127,13 @@ export function ClientCreateSongPage({ dbSet, user, services }: ClientCreateSong
   }
 
   function onSongClick(song: Song) {
+    if (!canAddSongs) return;
+
+    if (!isSetCreator && song.pickedBy?.id != user.id) {
+      toast.error("You can only edit the songs you picked");
+      return;
+    }
+
     setSong({
       id: song.id,
       name: song.name,
@@ -126,7 +141,9 @@ export function ClientCreateSongPage({ dbSet, user, services }: ClientCreateSong
       artist: song.artist,
       link: song.link,
       imageUrl: song.imageUrl,
-      type: song.type
+      type: song.type,
+      copyright: song.copyright,
+      pickedById: song.pickedBy?.id
     })
   }
 
@@ -140,11 +157,10 @@ export function ClientCreateSongPage({ dbSet, user, services }: ClientCreateSong
 
   async function onLeaveSongSet() {
     try {
-      const result = await handleLeaveSongSet(songSet.id, user.id);
+      const result = await handleLeaveSongSet(songSet.publicId);
 
       if (result) {
         toast.success("Leaved song set successfully");
-        refresh();
         push("/songsets");
       }
     } catch (error) {
@@ -159,10 +175,10 @@ export function ClientCreateSongPage({ dbSet, user, services }: ClientCreateSong
 
   async function onJoinPublicSongSet(songSet: SongSet) {
     try {
-      const response = await handleJoinPublicSongSet(songSet.id, user.id)
+      const response = await handleJoinPublicSongSet(songSet.publicId)
       if (response) {
         toast.success("Joined song set successfully!")
-        push("/songsets/vote/" + songSet.id);
+        push("/songsets/vote/" + songSet.publicId);
       }
     } catch (error) {
       toast.error("Something went wrong!")
@@ -194,6 +210,7 @@ export function ClientCreateSongPage({ dbSet, user, services }: ClientCreateSong
           changeSongFinderModalOpen={setSongFinderModalOpen}
           setSongSet={setSongSet}
           services={services}
+          pickedBy={isSetCreator ? undefined : user}
         />
       }
       {
@@ -228,9 +245,9 @@ export function ClientCreateSongPage({ dbSet, user, services }: ClientCreateSong
           !isSetCreator &&
           (
             songSet.id != 0 &&
-            <div className="not-creator-div mb-5">
+            <div className="not-creator-div">
               <span className="titleSongSet">{songSet.name}</span>
-              <div className="d-flex gap-2 buttons">
+              <div className="buttons">
                 {songSet.usersOn?.some(userOn => userOn.user.id == user.id) ? (
                   <Button
                     name='Leave Song Set'
@@ -251,7 +268,7 @@ export function ClientCreateSongPage({ dbSet, user, services }: ClientCreateSong
           )
         }
         {
-          (isSetCreator || (songSet.pickSystem == 'PICKED_BY_PARTICIPANTS' && songSet.usersOn?.some(userOn => userOn.user.id == user.id))) ?
+          canAddSongs ?
             <>
               <div className="songFormSection">
                 <div className="sectionTitle">
@@ -294,9 +311,15 @@ export function ClientCreateSongPage({ dbSet, user, services }: ClientCreateSong
               songSet={songSet}
               setSongSet={setSongSet}
             />
+          case 'settings':
+            return <SettingsTab
+              songSet={songSet}
+              setSongSet={setSongSet}
+            />
           case 'result':
             return <ResultTab
               songSetId={songSet.id}
+              publicId={songSet.publicId}
             />
           default:
             return <></>

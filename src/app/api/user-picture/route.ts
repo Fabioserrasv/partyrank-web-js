@@ -1,4 +1,5 @@
 import { updateUserPicture } from '@/actions/user.actions'
+import { errorResponse } from '@/lib/permissions'
 import { NextRequest, NextResponse } from 'next/server'
 
 // https://ethanmick.com/how-to-upload-a-file-in-next-js-13-app-directory/
@@ -11,6 +12,6 @@ export async function POST(request: NextRequest) {
     
     return NextResponse.json({response})
   } catch (error) {
-    throw error;
+    return errorResponse(error);
   }
 }

@@ -6,10 +6,11 @@
     // background-color: $secondaryColor;
     background-color: #238636;
     color: #fff;
-    
-    svg > *{
-      color: #fff;
-    }
+  }
+
+  svg,
+  svg > * {
+    color: #fff;
   }
 
   height: 35px;

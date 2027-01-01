@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { errorResponse } from '@/lib/permissions';
 import { Prisma } from '@prisma/client';
 import { deleteSong, getSong, updateSong } from '@/actions/song.actions';
 
@@ -33,6 +34,8 @@ export async function PUT(req: Request, res: Response) {
         })
       }
     }
+
+    return errorResponse(error);
   }
 }
 
@@ -44,8 +47,6 @@ export async function DELETE(req: Request) {
 
     return NextResponse.json({})
   } catch (error) {
-    return NextResponse.json({
-      message: "Something went wrong"
-    }, {"status": 500})
+    return errorResponse(error);
   }
 }

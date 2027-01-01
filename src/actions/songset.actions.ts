@@ -1,6 +1,7 @@
 import { options } from "@/app/api/auth/[...nextauth]/options";
 import { SongSetRequest } from "@/app/api/song-sets/requests";
 import { filterOnlyUserOn } from "@/repositories/songset.repository";
+import { canViewSet, requirePublicSet, requireSetManager } from "@/lib/permissions";
 import { SongSetService } from "@/services/songset.service";
 import { getServerSession } from "next-auth";
 
@@ -30,7 +31,13 @@ export async function updateSongSet(set: SongSetPostData, id: number) {
   }
 
   try {
-    const newSet = await setService.update(set, id);
+    // Só o dono do set ou um admin pode alterar as configurações
+    await requireSetManager(id);
+
+    const current = await setService.get(Number(id));
+    if (!current) throw new Error("Song set not found");
+
+    const newSet = await setService.update({ ...set, timeUserId: getTimeUserId(set, current) }, id);
 
     return newSet
   } catch (error) {
@@ -38,16 +45,52 @@ export async function updateSongSet(set: SongSetPostData, id: number) {
   }
 }
 
-export async function getSongSet(id: number, generateJson: boolean = false, time: number = 15) {
+/*
+  Define quem sugere o tempo: só existe no método "One Participant" e precisa participar do set.
+  Retorna undefined (não altera) quando o método não foi enviado.
+*/
+function getTimeUserId(set: SongSetPostData, current: SongSet) {
+  if (!set.timeMethod) return undefined;
+  if (set.timeMethod !== "ONE_PARTICIPANT") return null;
+
+  const isParticipant = current.user?.id === set.timeUserId
+    || current.usersOn?.some(({ user, accepted }) => accepted && user.id === set.timeUserId);
+
+  if (!set.timeUserId || !isParticipant) throw new Error("Invalid data");
+
+  return set.timeUserId;
+}
+
+// Retorna null também quando o usuário não pode ver o set
+export async function getSongSet(id: number) {
   const setService = new SongSetService;
 
   try {
-    const set = await setService.get(Number(id), generateJson, time);
+    if (!(await canViewSet(id))) return null;
+
+    const set = await setService.get(Number(id));
 
     return set;
   } catch (error) {
     throw error
   }
+}
+
+export async function getVideoExport(id: number, clipDuration: number) {
+  const session = await getServerSession(options);
+  const setService = new SongSetService;
+  const set = await setService.get(Number(id));
+
+  // Só o dono do set ou um admin pode gerar o resultado
+  if (!session || !set || (set.user?.id != session.user.id && !session.user.admin)) {
+    throw new Error("Access denied");
+  }
+
+  if (!Number.isInteger(clipDuration) || clipDuration < 3 || clipDuration > 300) {
+    throw new Error("Invalid data");
+  }
+
+  return await setService.getVideoExport(Number(id), clipDuration);
 }
 
 export async function getAllSongSets(filters: FiltersQuerySongSet, loggedUserId: number): Promise<{sets: SongSet[], count: number}> {
@@ -88,6 +131,7 @@ export async function getAllMySongSetsPage(filters: FiltersQuerySongSet, loggedU
 export async function deleteSongSet(id: number) {
   try {
     const setService = new SongSetService;
+    await requireSetManager(id);
     await setService.delete(id);
     return true;
   } catch (error) {
@@ -98,12 +142,18 @@ export async function deleteSongSet(id: number) {
 export async function inviteUserToPartyRank(songSetId: number, userId: number) {
   try {
     const setService = new SongSetService;
+    await requireSetManager(songSetId);
     const response = await setService.inviteUser(songSetId, userId);
 
     return response
   } catch (error) {
     throw error;
   }
+}
+
+export async function getPendingInvites(userId: number): Promise<PendingInvite[]> {
+  const setService = new SongSetService;
+  return await setService.getPendingInvites(userId);
 }
 
 export async function answerUserToPartyRank(songSetId: number, userId: number, accept: boolean) {
@@ -120,6 +170,8 @@ export async function answerUserToPartyRank(songSetId: number, userId: number, a
 export async function joinPublicPartyRank(songSetId: number, userId: number) {
   try {
     const setService = new SongSetService;
+    await requirePublicSet(songSetId);
+    await setService.inviteUser(songSetId, userId);
     const response = await setService.answerInvite(songSetId, userId, true);
 
     return response

@@ -1,6 +1,7 @@
 import { prisma } from '../lib/prisma';
 import { convertDbScoreToModel } from '../repositories/score.repository';
 import { Prisma } from '@prisma/client';
+import { canSuggestTime, getSongKey } from '../lib/utils';
 
 export class ScoreService {
   constructor() { }
@@ -17,6 +18,62 @@ export class ScoreService {
     if (score.length > 0) return true;
 
     return false;
+  }
+
+  async canSuggestTime(songId: number, userId: number): Promise<boolean> {
+    const song = await prisma.song.findUnique({
+      where: { id: songId },
+      select: { songSet: { select: { timeMethod: true, timeUserId: true } } }
+    });
+
+    return song !== null && canSuggestTime(song.songSet, userId);
+  }
+
+  /*
+    Procura, para cada música do set, a última nota que o usuário deu à mesma
+    música em outro party rank. O retorno usa o id da música do set como chave.
+  */
+  async getSuggestions(set: SongSet, userId: number): Promise<Record<number, ScoreSuggestion>> {
+    const scores = await prisma.score.findMany({
+      where: {
+        userId: userId,
+        deletedAt: null,
+        song: {
+          deletedAt: null,
+          songSetId: { not: set.id },
+          songSet: { deletedAt: null }
+        }
+      },
+      select: {
+        value: true,
+        createdAt: true,
+        updatedAt: true,
+        song: {
+          select: { artist: true, name: true, songSet: { select: { name: true } } }
+        }
+      }
+    });
+
+    const latestScores = new Map<string, { date: number, suggestion: ScoreSuggestion }>();
+
+    for (const { value, createdAt, updatedAt, song } of scores) {
+      const key = getSongKey(song);
+      const date = (updatedAt ?? createdAt)?.getTime() ?? 0;
+      const latest = latestScores.get(key);
+
+      if (!latest || date > latest.date) {
+        latestScores.set(key, { date, suggestion: { value, songSetName: song.songSet.name } });
+      }
+    }
+
+    const suggestions: Record<number, ScoreSuggestion> = {};
+
+    for (const song of set.songs) {
+      const latest = latestScores.get(getSongKey(song));
+      if (latest) suggestions[song.id] = latest.suggestion;
+    }
+
+    return suggestions;
   }
 
   async create(data: ScorePost): Promise<Score> {

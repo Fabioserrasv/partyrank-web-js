@@ -11,9 +11,12 @@ import { SongsetStatistics } from "./songsetStatistics";
 type VoteClientPageProps = {
   user: User;
   set: SongSet;
+  canSuggestTime: boolean;
+  // Notas dadas em outros party ranks, pelo id da música deste set
+  suggestions: Record<number, ScoreSuggestion>;
 };
 
-export function VoteClientPage({ user, set }: VoteClientPageProps) {
+export function VoteClientPage({ user, set, canSuggestTime, suggestions }: VoteClientPageProps) {
   const router = useRouter();
   const [selectedSong, setSelectedSong] = useState<Song>(set?.songs[0]);
   const [songUserData, setSongUserData] = useState<FormVote>({
@@ -27,13 +30,14 @@ export function VoteClientPage({ user, set }: VoteClientPageProps) {
 
   async function handleFormSubmit(data: ScoreVoteForm) {
     try {
-      const vote: FormVote = { ...data, id: selectedSong.id };
+      const timeStamp = canSuggestTime ? data.timeStamp : 0;
+      const vote: FormVote = { score: data.score, timeStamp, id: selectedSong.id };
       const id = await handleScoreFormSubmit(vote);
 
       if (id) {
         setSessionDataSong(selectedSong, id as number, {
           score: data.score,
-          timeStamp: data.timeStamp,
+          timeStamp,
         });
 
         let nextIndex = songs.indexOf(selectedSong) + 1;
@@ -110,6 +114,12 @@ export function VoteClientPage({ user, set }: VoteClientPageProps) {
 
     setScore(stringValue);
     setSongUserData({ ...songUserData, score: Number(value) });
+  }
+
+  // Só preenche o campo: a nota é salva quando a pessoa confirma o voto
+  function onUseSuggestion({ value }: ScoreSuggestion) {
+    setScore(value.toFixed(2));
+    setSongUserData({ ...songUserData, score: value });
   }
 
   function onTimeStampInputChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -201,18 +211,31 @@ export function VoteClientPage({ user, set }: VoteClientPageProps) {
       />
 
       <VoteSong
+        position={songs.indexOf(selectedSong) + 1}
+        totalSongs={songs.length}
+        hasVoted={!getSessionDataSong(selectedSong).new}
         selectedSong={selectedSong}
         songUserData={songUserData}
         score={score}
+        canSuggestTime={canSuggestTime}
+        suggestion={suggestions[selectedSong.id]}
+        onUseSuggestion={onUseSuggestion}
         onScoreInputChange={onScoreInputChange}
         onTimeStampInputChange={onTimeStampInputChange}
         onFormSubmit={handleFormSubmit}
       />
 
       <div className="aside">
-        <SongsetStatistics setName={set.name} average={average} />
+        <SongsetStatistics
+          setName={set.name}
+          average={average}
+          votedCount={songs.filter((song) => !getSessionDataSong(song).new).length}
+          totalSongs={songs.length}
+        />
         <SongList
           songs={songs}
+          suggestions={suggestions}
+          selectedSongId={selectedSong.id}
           onSongSelect={setSelectedSong}
           getSessionDataSong={getSessionDataSong}
         />

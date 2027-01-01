@@ -1,12 +1,11 @@
-import { getAllUsers } from "@/actions/user.actions";
+import { getUsersRanking } from "@/actions/user.actions";
 import './user.scss';
 import { UsersTable } from './components/UsersTable';
 
 export const dynamic = 'force-dynamic';
 
 export default async function Users() {
-  const resultUsers = await getAllUsers({});
-  const users = resultUsers.users;
+  const users = await getUsersRanking();
 
   return (
     <div className="users-page">

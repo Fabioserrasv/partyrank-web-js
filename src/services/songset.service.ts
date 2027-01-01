@@ -1,6 +1,7 @@
 import { getServerSession } from 'next-auth';
 import { prisma } from '../lib/prisma';
 import { convertDbSetToModel } from '../repositories/songset.repository';
+import { convertDbSetToVideoExport } from '../repositories/video-export.repository';
 import { options } from '../app/api/auth/[...nextauth]/options';
 import { UserService } from './user.service';
 import { Prisma } from '@prisma/client';
@@ -206,7 +207,45 @@ export class SongSetService {
     }
   }
 
-  async get(id: number, generateJson: boolean, time: number = 15): Promise<SongSet | null> {
+  async getIdByPublicId(publicId: string): Promise<number | null> {
+    // O valor vem do navegador e pode ser qualquer coisa
+    if (typeof publicId !== 'string') return null;
+
+    const set = await prisma.songSet.findUnique({
+      where: {
+        publicId: publicId,
+        deletedAt: null
+      },
+      select: { id: true }
+    });
+
+    return set?.id ?? null;
+  }
+
+  async getAccess(id: number): Promise<SongSetAccess | null> {
+    const songSetId = Number(id);
+    if (!Number.isInteger(songSetId)) return null;
+
+    return await prisma.songSet.findUnique({
+      where: {
+        id: songSetId,
+        deletedAt: null
+      },
+      select: {
+        userId: true,
+        type: true,
+        pickSystem: true,
+        users: {
+          select: {
+            userId: true,
+            accepted: true
+          }
+        }
+      }
+    });
+  }
+
+  async get(id: number): Promise<SongSet | null> {
     try {
       if(Number.isNaN(id)) {
         return null;
@@ -251,7 +290,8 @@ export class SongSetService {
             select: {
               id: true,
               username: true,
-              animeList: true
+              animeList: true,
+              imageUrl: true
             }
           },
           users: {
@@ -261,7 +301,8 @@ export class SongSetService {
                 select: {
                   id: true,
                   username: true,
-                  animeList: true
+                  animeList: true,
+                  imageUrl: true
                 }
               }
             }
@@ -273,7 +314,7 @@ export class SongSetService {
         }
       })
       if (set !== null) {
-        return await convertDbSetToModel(set, generateJson, time)
+        return await convertDbSetToModel(set)
       }
       return null
     } catch (error) {
@@ -281,35 +322,34 @@ export class SongSetService {
     }
   }
 
-  async update(data: SongSetPostData, id: number): Promise<SongSet> {
-    try {
-      const set = await prisma.songSet.update({
-        include: {
-          user: {
-            select: {
-              id: true,
-              username: true,
-              animeList: true
-            }
-          },
-          users: {
-            select: {
-              accepted: true,
-              user: {
-                select: {
-                  id: true,
-                  username: true,
-                  animeList: true
-                }
-              }
-            }
-          },
-          songs: {
-            where: {
-              deletedAt: null
+  async getVideoExport(id: number, clipDuration: number): Promise<VideoExportResult | null> {
+    const user = { select: { id: true, username: true, imageUrl: true } };
+
+    const set = await prisma.songSet.findUnique({
+      where: { id: id, deletedAt: null },
+      include: {
+        users: { where: { accepted: true }, select: { user: user } },
+        songs: {
+          where: { deletedAt: null },
+          orderBy: { createdAt: 'asc' },
+          include: {
+            pickedBy: user,
+            scores: {
+              where: { deletedAt: null },
+              orderBy: { userId: 'asc' },
+              select: { value: true, videoTimeStamp: true, user: user }
             }
           }
-        },
+        }
+      }
+    });
+
+    return set && convertDbSetToVideoExport(set, clipDuration);
+  }
+
+  async update(data: SongSetPostData, id: number): Promise<SongSet> {
+    try {
+      await prisma.songSet.update({
         where: {
           id: id
         },
@@ -320,11 +360,17 @@ export class SongSetService {
           type: data.type,
           scoreSystem: data.scoreSystem,
           pickSystem: data.pickSystem,
+          timeMethod: data.timeMethod,
+          timeUserId: data.timeUserId,
           updatedAt: new Date()
         }
       })
 
-      return await convertDbSetToModel(set);
+      // Relê o set completo: a tela usa os votos das músicas para contar os scores
+      const set = await this.get(id);
+      if (!set) throw new Error("Song set not found");
+
+      return set;
     } catch (error) {
       throw error;
     }
@@ -363,6 +409,28 @@ export class SongSetService {
     } catch (error) {
       throw error;
     }
+  }
+
+  async getPendingInvites(userId: number): Promise<PendingInvite[]> {
+    const invites = await prisma.usersOnSongSet.findMany({
+      where: {
+        userId: userId,
+        accepted: false,
+        songSet: { deletedAt: null }
+      },
+      select: {
+        songSet: {
+          select: { publicId: true, name: true, user: { select: { username: true } } }
+        }
+      },
+      orderBy: { songSetId: "desc" }
+    });
+
+    return invites.map(({ songSet }) => ({
+      songSetPublicId: songSet.publicId,
+      songSetName: songSet.name,
+      hostName: songSet.user.username
+    }));
   }
 
   async answerInvite(songSetId: number, userId: number, accept: boolean): Promise<Boolean> {

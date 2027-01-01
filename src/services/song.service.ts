@@ -18,6 +18,7 @@ export class SongService {
           link: data.link,
           imageUrl: data.imageUrl,
           type: convertType(data.type),
+          copyright: data.copyright,
           pickedById: data.pickedById ? Number(data.pickedById) : undefined,
           createdAt: new Date()
         }
@@ -41,6 +42,7 @@ export class SongService {
           link: d.link,
           imageUrl: d.imageUrl,
           type: convertType(d.type),
+          copyright: d.copyright,
           pickedById: d.pickedById ? Number(d.pickedById) : undefined,
           createdAt: new Date()
         }))
@@ -90,8 +92,9 @@ export class SongService {
           name: data.name,
           link: data.link,
           imageUrl: data.imageUrl,
-          pickedById: data.pickedBy ? Number(data.pickedBy.id) : undefined,
+          pickedById: data.pickedById ? Number(data.pickedById) : undefined,
           type: convertType(data.type),
+          copyright: data.copyright,
           updatedAt: new Date()
         }
       })
@@ -102,7 +105,8 @@ export class SongService {
     }
   }
 
-  async getAll(filters: FiltersQuerySong, count: boolean = false): Promise<Song[] | number> {
+  // Com viewerId, traz só as músicas dos sets que esse usuário pode ver
+  async getAll(filters: FiltersQuerySong, count: boolean = false, viewerId?: number): Promise<Song[] | number> {
     try {
       const where: Prisma.SongWhereInput = {
         ...(filters.name && {
@@ -128,6 +132,16 @@ export class SongService {
         }),
         ...(filters.pickedById && {
           pickedById: filters.pickedById
+        }),
+        ...(viewerId !== undefined && {
+          songSet: {
+            deletedAt: null,
+            OR: [
+              { type: 'PUBLIC' },
+              { userId: viewerId },
+              { users: { some: { userId: viewerId } } }
+            ]
+          }
         }),
         deletedAt: null
       };
@@ -159,6 +173,22 @@ export class SongService {
     } catch (error) {
       throw error;
     }
+  }
+
+  async getAccess(id: number) {
+    const songId = Number(id);
+    if (!Number.isInteger(songId)) return null;
+
+    return await prisma.song.findUnique({
+      where: {
+        id: songId,
+        deletedAt: null
+      },
+      select: {
+        songSetId: true,
+        pickedById: true
+      }
+    });
   }
 
   async get(id: number): Promise<Song> {

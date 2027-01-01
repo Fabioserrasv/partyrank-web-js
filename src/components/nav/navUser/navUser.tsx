@@ -15,7 +15,7 @@ export function NavUser({ user }: NavUserProps) {
   const imageUrl = session?.user?.imageUrl ?? user.imageUrl;
 
   let menuRef = useRef<HTMLUListElement>(null);
-  let pfpRef = useRef<HTMLDivElement>(null);
+  let triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     function checkChildsWasClicked(
@@ -34,9 +34,9 @@ export function NavUser({ user }: NavUserProps) {
     let handler = (e: MouseEvent) => {
       if (
         menuRef.current &&
-        pfpRef.current &&
+        triggerRef.current &&
         !menuRef.current.contains(e.target as HTMLElement) &&
-        !pfpRef.current.contains(e.target as HTMLElement) &&
+        !triggerRef.current.contains(e.target as HTMLElement) &&
         !checkChildsWasClicked(
           menuRef.current.childNodes,
           e.target as HTMLElement,
@@ -55,19 +55,21 @@ export function NavUser({ user }: NavUserProps) {
 
   return (
     <div className="user">
-      <div className="info">
-        <span className="name">{user.username}</span>
-        <span className="avg">Average: {user.average}</span>
-      </div>
-      <div
-        className="pfp"
-        ref={pfpRef}
+      <button
+        type="button"
+        className="userTrigger"
+        ref={triggerRef}
+        aria-expanded={isDropdownOpen}
         onClick={() => {
           setIsDropdownOpen(!isDropdownOpen);
         }}
       >
+        <span className="info">
+          <span className="name">{user.username}</span>
+          <span className="avg">Average: {user.average ?? "-"}</span>
+        </span>
         <ProfilePicture userId={user.id} imageUrl={imageUrl} width={0} height={0} />
-      </div>
+      </button>
 
       <NavDropdown isOpen={isDropdownOpen} ref={menuRef} />
     </div>

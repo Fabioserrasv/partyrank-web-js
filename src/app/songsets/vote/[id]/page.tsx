@@ -1,25 +1,25 @@
 import { VoteClientPage } from './clientPage';
 import { getServerSession } from 'next-auth';
 import { options } from '@/app/api/auth/[...nextauth]/options';
-import { getSongSet } from '@/actions/songset.actions';
 import { redirect } from 'next/navigation';
-import { checkIsAllowed } from '@/handlers/songset.handlers';
+import { checkIsAllowed, handleGetSongSet } from '@/handlers/songset.handlers';
+import { getScoreSuggestions } from '@/actions/score.actions';
+import { canSuggestTime } from '@/lib/utils';
 import './vote.scss';
 
 type VotePageProps = {
   params: Promise<{
-    id: number;
+    // Id público do set
+    id: string;
   }>
 }
 
 export default async function Vote({ params }: VotePageProps) {
   const { id } = await params;
   const session = await getServerSession(options);
-  if(Number.isNaN(id)){
-    return;
-  }
-  const set = await getSongSet(Number(id));
-  if (session == null || set == null) redirect("/songsets");
+  const set = await handleGetSongSet(id);
+  if (session == null) redirect("/songsets");
+  if (set == null) redirect("/songsets?error=not_allowed");
 
   const allowed = await checkIsAllowed(id);
 
@@ -34,11 +34,15 @@ export default async function Vote({ params }: VotePageProps) {
     redirect("/songsets?error=no_songs_in_set");
   }
 
+  const suggestions = await getScoreSuggestions(set);
+
   return (
     <div className="pageserv">
       <VoteClientPage
         user={session.user}
         set={set}
+        canSuggestTime={canSuggestTime(set, session.user.id)}
+        suggestions={suggestions}
       />
     </div>
   )

@@ -10,7 +10,11 @@ const nextConfig: NextConfig = {
   },
   // agentRules e agentUpgrade: impedem o next dev de recriar um AGENTS.md na raiz do projeto
   agentRules: false,
-  experimental: { agentUpgrade: false },
+  experimental: {
+    agentUpgrade: false,
+    // O padrão é 1MB; a foto de perfil aceita até 5MB, mais o overhead do formulário
+    serverActions: { bodySizeLimit: '6mb' },
+  },
   output: 'standalone',
   // Pastas do Windows montadas no container não emitem eventos de arquivo; o hot reload precisa de polling
   ...(process.env.WATCH_POLL_INTERVAL_MS && {

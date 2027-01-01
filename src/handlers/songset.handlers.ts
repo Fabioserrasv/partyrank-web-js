@@ -1,31 +1,35 @@
 "use server"
-import { answerUserToPartyRank, createSongSet, deleteSongSet, getAllSongSets, getAllSongSetsHomePage, getSongSet, inviteUserToPartyRank, leaveSongSet, updateSongSet } from "@/actions/songset.actions";
+import { answerUserToPartyRank, createSongSet, deleteSongSet, getAllSongSets, getAllSongSetsHomePage, getSongSet, getVideoExport, inviteUserToPartyRank, joinPublicPartyRank, leaveSongSet, updateSongSet } from "@/actions/songset.actions";
 import { getUserByUsername } from "@/actions/user.actions";
 import { options } from "@/app/api/auth/[...nextauth]/options";
+import { AccessDeniedError, getSessionUser, getSetId, requireSetManager } from "@/lib/permissions";
 import { getServerSession } from "next-auth";
 
-export async function handleCreateSongSetFormSubmit(data: SongSetPostData) {
+// Estas funções podem ser chamadas por qualquer um com qualquer parâmetro,
+// por isso o usuário vem sempre da sessão e nunca do navegador
+async function getSessionUserId(): Promise<number> {
+  return (await getSessionUser()).id;
+}
+
+// Sem publicId, cria um set novo
+export async function handleCreateSongSetFormSubmit(data: SongSetPostData, publicId?: string) {
   try {
-    let newSongSet: false | SongSet = false
-    if (data.id == 0) {
-      newSongSet = await createSongSet({
+    const set = publicId
+      ? await updateSongSet(data, await getSetId(publicId))
+      : await createSongSet({
         name: data.name,
         anilistLink: data.anilistLink
-      })
-    } else {
-      newSongSet = await updateSongSet(data, data.id!)
-    }
+      });
 
-    if (newSongSet) return newSongSet.id
-    return false;
+    return { id: set.id, publicId: set.publicId };
   } catch (error) {
     throw error
   }
 }
 
-export async function handleUpdateSongSet(set: SongSetPostData, id: number) {
+export async function handleUpdateSongSet(set: SongSetPostData, publicId: string) {
   try {
-    const newSet = await updateSongSet(set, id);
+    const newSet = await updateSongSet(set, await getSetId(publicId));
 
     return newSet;
   } catch (error) {
@@ -33,19 +37,23 @@ export async function handleUpdateSongSet(set: SongSetPostData, id: number) {
   }
 }
 
-export async function handleGetSongSet(id: number, generateJson: boolean = false, time: number = 15) {
+// Retorna null quando o set não existe ou o usuário não pode ver
+export async function handleGetSongSet(publicId: string) {
   try {
-    const set = await getSongSet(Number(id), generateJson, time);
-
-    return set;
+    return await getSongSet(await getSetId(publicId));
   } catch (error) {
+    if (error instanceof AccessDeniedError) return null;
     throw error
   }
 }
 
-export async function handleGetAllSongSets(filters: FiltersQuerySongSet, loggedUserId: number): Promise<ResultSongSets> {
+export async function handleGetVideoExport(publicId: string, clipDuration: number) {
+  return await getVideoExport(await getSetId(publicId), clipDuration);
+}
+
+export async function handleGetAllSongSets(filters: FiltersQuerySongSet): Promise<ResultSongSets> {
   try {
-    const sets = await getAllSongSets(filters, loggedUserId);
+    const sets = await getAllSongSets(filters, await getSessionUserId());
 
     return sets
   } catch (error) {
@@ -53,9 +61,9 @@ export async function handleGetAllSongSets(filters: FiltersQuerySongSet, loggedU
   }
 }
 
-export async function handleGetHomeSongSets(filters: FiltersQuerySongSet, loggedUserId: number): Promise<ResultSongSets> {
+export async function handleGetHomeSongSets(filters: FiltersQuerySongSet): Promise<ResultSongSets> {
   try {
-    const sets = await getAllSongSetsHomePage(filters, loggedUserId);
+    const sets = await getAllSongSetsHomePage(filters, await getSessionUserId());
 
     return sets
   } catch (error) {
@@ -63,55 +71,64 @@ export async function handleGetHomeSongSets(filters: FiltersQuerySongSet, logged
   }
 }
 
-export async function handleInviteUser(songSetId: number, username: string) {
+// Retorna quem foi convidado, ou null quando a pessoa não existe ou não aceita convites
+export async function handleInviteUser(publicId: string, username: string): Promise<User | null> {
   try {
-    const user = await getUserByUsername(username)
+    const { id, username: savedUsername, animeList, imageUrl } = await getUserByUsername(username)
+    const invited = await inviteUserToPartyRank(await getSetId(publicId), id)
 
-    return await inviteUserToPartyRank(songSetId, user.id)
+    return invited ? { id, username: savedUsername, animeList, imageUrl } : null;
   } catch (error) {
     throw error;
   }
 }
 
-export async function handleDeleteSongSet(songSetId: number) {
+export async function handleDeleteSongSet(publicId: string) {
   try {
-    return await deleteSongSet(songSetId)
+    return await deleteSongSet(await getSetId(publicId))
   } catch (error) {
     throw error;
   }
 }
 
 
-export async function handleAnswerInvite(songSetId: number, userId: number, accept: boolean) {
+export async function handleAnswerInvite(publicId: string, accept: boolean) {
   try {
-    return await answerUserToPartyRank(songSetId, userId, accept)
-
-  } catch (error) {
-    throw error;
-  }
-}
-
-export async function handleJoinPublicSongSet(songSetId: number, userId: number) {
-  try {
-    await inviteUserToPartyRank(songSetId, userId);
-    return await answerUserToPartyRank(songSetId, userId, true)
+    return await answerUserToPartyRank(await getSetId(publicId), await getSessionUserId(), accept)
 
   } catch (error) {
     throw error;
   }
 }
 
-export async function handleLeaveSongSet(songSetId: number, userId: number){
+export async function handleRemoveUserFromSongSet(publicId: string, userId: number) {
+  const songSetId = await getSetId(publicId);
+
+  // Só o dono do set ou um admin pode remover participantes
+  await requireSetManager(songSetId);
+
+  return await answerUserToPartyRank(songSetId, userId, false);
+}
+
+export async function handleJoinPublicSongSet(publicId: string) {
   try {
-    return await leaveSongSet(songSetId, userId);
+    return await joinPublicPartyRank(await getSetId(publicId), await getSessionUserId());
   } catch (error) {
     throw error;
   }
 }
 
-export async function checkIsAllowed(id: number){
+export async function handleLeaveSongSet(publicId: string){
   try {
-    const set = await getSongSet(id);
+    return await leaveSongSet(await getSetId(publicId), await getSessionUserId());
+  } catch (error) {
+    throw error;
+  }
+}
+
+export async function checkIsAllowed(publicId: string){
+  try {
+    const set = await handleGetSongSet(publicId);
     const session = await getServerSession(options);
     let allowed = false
 

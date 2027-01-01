@@ -87,5 +87,5 @@ type SongFinderAction = {
   serviceName: string;
   songName?: string;
   artistName?: string;
-  songSetId?: number;
+  songSetPublicId?: string;
 }

@@ -34,7 +34,8 @@ export function AddMultipleSongsModal({ changeAddMultipleSongsModalOpen, addMult
     "artist": "Artist 2",
     "name": "Song 2",
     "link": "https://drive.google.com/file/d/1234567890/view?usp=sharing",
-    "type": "ENDING"
+    "type": "ENDING",
+    "copyright": true
   }]`
 
   async function submitFormAddMultipleSongs() {
@@ -49,13 +50,13 @@ export function AddMultipleSongsModal({ changeAddMultipleSongsModalOpen, addMult
       }
 
       for(const song of songsData) {
-        if(song.pickedById && !songSet.usersOn?.some(userOn => userOn.user.id === Number(song.pickedById))) {
+        if(song.pickedById && Number(song.pickedById) !== songSet.user?.id && !songSet.usersOn?.some(userOn => userOn.user.id === Number(song.pickedById))) {
           toast.error("User not found to pick the song");
           return;
         }
       }
 
-      const newSongs = await handleAddMultipleSongsFormSubmit(songsData, songSet.id)
+      const newSongs = await handleAddMultipleSongsFormSubmit(songsData, songSet.publicId)
 
       if(newSongs){
         toast.success("Songs added successfully")

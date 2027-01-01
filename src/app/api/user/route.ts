@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { NextResponse } from "next/server";
+import { errorResponse } from '@/lib/permissions';
 import { createUser, getAllUsers } from '@/actions/user.actions';
 
 export async function GET() {
@@ -32,5 +33,7 @@ export async function POST(req: Request, res: Response) {
         })
       }
     }
+
+    return errorResponse(error);
   }
 }
